@@ -1,0 +1,1238 @@
+/*
+ * slider — the CSS half. Swiper's own styles come first, from inside the
+ * package (vendor/swiper), then each slider type's: where the parts sit.
+ * Colours, fonts and the slides' own look belong to the site.
+ *
+ * Set on the root or above, per screen size with media queries:
+ *   --pg-slider-ratio      banner: the slide's shape on a phone (16 / 9);
+ *                          side: always
+ *   --pg-slider-height     banner: its height from 62rem on (default 500px;
+ *                          100svh for a whole screen) · columns: theirs
+ *                          (465px; 555px from 62rem)
+ *   --pg-slider-min        backdrop: the least height (default 0: the
+ *                          content's own)
+ *   --pg-slider-accent     side, from 62rem: the controls beside the
+ *                          pictures, on the page (currentColor)
+ *   --pg-slider-cards      cards, from 62rem: how many across (5.5; 6.5
+ *                          from 75rem, 7.5 from 87.5rem, 8 from 120rem)
+ *   --pg-slider-card       cards, under 62rem: one card's width (60vw;
+ *                          37vw, 25vw, 20vw as the screen grows)
+ *   --pg-slider-edge       cards: the room at the row's ends (15px; 28px)
+ *   --pg-slider-shade-hover cards: the veil under the mouse
+ *   (cards with data-pg-slider-grow: 16 / 9, 4 · 5 · 6 across, 23px
+ *   between; under 62rem 75vw · 60vw · 40vw wide, 10px between)
+ *   --pg-slider-line       columns: the line above and below them
+ *                          (rgb(128 128 128 / 0.3); transparent: none)
+ *   --pg-slider-tile       columns: a picture's height on a phone, its
+ *                          side from 62rem on (13.125rem)
+ *   --pg-slider-column-gap columns: between the columns (1rem; 2.8rem)
+ *   --pg-slider-space      on a .swiper: the room between its slides, in
+ *                          px (columns: 15px; 45px from 62rem)
+ *   --pg-slider-shade      a veil over the picture, so the line on it reads
+ *                          (default rgb(0 0 0 / 0.25); transparent: none)
+ *   --pg-slider-control    the arrows', dots' and toggle's colour (#fff)
+ *   --pg-slider-inset      how far they sit from the edges (1rem; 1.75rem
+ *                          from 62rem on)
+ *   --pg-slider-thumb      gallery: a small picture's width (6.25rem); the
+ *                          pictures' shape is --pg-slider-ratio (2 / 3), the
+ *                          rings and the dot in sight --pg-slider-accent
+ *                          (#de0404)
+ */
+@import "./vendor/swiper/swiper.css";
+
+/* Its width comes from its place, never from the slides: Swiper sizes the
+   slides from the root, and without inline-size containment a grid or
+   flex parent would size the root from the slides — wider and wider. */
+[data-pg-slider] {
+    position: relative;
+    contain: inline-size;
+    min-width: 0;
+    --swiper-theme-color: var(--pg-slider-control, #fff);
+    --swiper-navigation-color: var(--pg-slider-control, #fff);
+    --swiper-pagination-color: var(--pg-slider-control, #fff);
+    --swiper-pagination-bullet-inactive-color: var(--pg-slider-control, #fff);
+    --swiper-pagination-bullet-inactive-opacity: 0.5;
+    --pg-slider-gap: var(--pg-slider-inset, 1rem);
+}
+@media (min-width: 62rem) {
+    [data-pg-slider] {
+        --pg-slider-gap: var(--pg-slider-inset, 1.75rem);
+    }
+}
+
+/* The toggle is shown only while the slider can move by itself: the
+   package unhides it. */
+[data-pg-slider] [data-pg-slider-toggle][hidden] {
+    display: none;
+}
+
+/* ── banner: one slide across, a picture and a line over it ────────────── */
+
+[data-pg-slider="banner"] .swiper-slide {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+/* The picture fills the slide: the box sets the size, the picture follows. */
+[data-pg-slider="banner"] .swiper-slide > .pg-imageGroup {
+    grid-area: 1 / 1;
+    width: 100%;
+    aspect-ratio: var(--pg-slider-ratio, 16 / 9);
+    position: relative;
+    overflow: clip;
+}
+@media (min-width: 62rem) {
+    [data-pg-slider="banner"] .swiper-slide > .pg-imageGroup {
+        aspect-ratio: auto;
+        height: var(--pg-slider-height, 500px);
+    }
+}
+[data-pg-slider="banner"] .swiper-slide > .pg-imageGroup > :is(img, video, picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+[data-pg-slider="banner"] .swiper-slide > .pg-imageGroup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--pg-slider-shade, rgb(0 0 0 / 0.25));
+    pointer-events: none;
+}
+/* Whatever else is in the slide sits over the picture, in the middle. */
+[data-pg-slider="banner"] .swiper-slide > :not(.pg-imageGroup) {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 1;
+    max-width: calc(100% - 2 * var(--pg-slider-gap) - 6rem);
+    text-align: center;
+}
+
+/* ── backdrop: the slides behind one still block of content ──────────── */
+
+/* The content sets the height; the slides fill the root behind it. A
+   floor keeps it from closing up on a short line: --pg-slider-min. */
+[data-pg-slider="backdrop"] {
+    display: grid;
+    min-height: var(--pg-slider-min, 0);
+}
+[data-pg-slider="backdrop"] > .swiper {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+}
+[data-pg-slider="backdrop"] .swiper-slide > .pg-imageGroup {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+}
+[data-pg-slider="backdrop"] .swiper-slide > .pg-imageGroup > :is(img, video, picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+[data-pg-slider="backdrop"] .swiper-slide > .pg-imageGroup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--pg-slider-shade, rgb(0 0 0 / 0.25));
+    pointer-events: none;
+}
+[data-pg-slider="backdrop"] [data-pg-slider-content] {
+    position: relative;
+    z-index: 1;
+    align-self: center;
+}
+
+/* banner and backdrop: the arrows at the sides, in the middle — hidden on
+   the smallest phones, where a finger does it; the dots, the bar and the
+   toggle at the bottom. */
+[data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) :is([data-pg-slider-prev], [data-pg-slider-next]) {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    margin: 0;
+    padding: 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--pg-slider-control, #fff);
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+[data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-prev] {
+    left: var(--pg-slider-gap);
+}
+[data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-next] {
+    right: var(--pg-slider-gap);
+}
+[data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-arrow] {
+    display: block;
+    width: auto;
+    height: 1.75rem;
+}
+[data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-prev] [data-pg-slider-arrow] {
+    transform: rotate(180deg);
+}
+[data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) :is([data-pg-slider-prev], [data-pg-slider-next]).swiper-button-disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+@media (max-width: 22rem) {
+    [data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) :is([data-pg-slider-prev], [data-pg-slider-next]) {
+        display: none;
+    }
+}
+@media (min-width: 62rem) {
+    [data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-arrow] {
+        height: 2.75rem;
+    }
+}
+
+/* The dots: at the bottom, in the middle. Dynamic dots keep their own
+   width — Swiper sets it. */
+[data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-dots] {
+    position: absolute;
+    bottom: var(--pg-slider-gap);
+    left: 50%;
+    z-index: 2;
+    width: auto;
+    transform: translateX(-50%);
+}
+[data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-dots].swiper-pagination-bullets-dynamic {
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+/* The progress bar: the slide's whole bottom edge. */
+[data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-dots="progress"] {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    transform: none;
+}
+
+/* The toggle: the bottom right corner. */
+[data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"], [data-pg-slider="hero"]) [data-pg-slider-toggle] {
+    position: absolute;
+    right: var(--pg-slider-gap);
+    bottom: calc(var(--pg-slider-gap) - 0.5rem);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.35);
+    color: var(--pg-slider-control, #fff);
+    cursor: pointer;
+}
+
+/* ── side: the words beside the pictures ─────────────────────────────── */
+
+/* A phone: the pictures first, the words under them, the controls over
+   the picture — the arrows at its sides, the dots at its foot. From 62rem
+   on: the words at the left, the pictures at the right, the controls in
+   a row under the words. One set of controls, moved by CSS. */
+[data-pg-slider="side"] {
+    display: grid;
+    grid-template-areas: "media" "text";
+    gap: 1.5rem;
+}
+/* As tall as its picture, never stretched to the words beside it: the
+   media area spans the words' rows from 62rem on. */
+[data-pg-slider="side"] > .swiper {
+    grid-area: media;
+    align-self: center;
+    width: 100%;
+    min-width: 0;
+}
+[data-pg-slider="side"] > [data-pg-slider-content] {
+    grid-area: text;
+}
+[data-pg-slider="side"] .swiper-slide > .pg-imageGroup {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--pg-slider-ratio, 16 / 9);
+    overflow: clip;
+}
+[data-pg-slider="side"] .swiper-slide > .pg-imageGroup > :is(img, video, picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+[data-pg-slider="side"] .swiper-slide > .pg-imageGroup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--pg-slider-shade, rgb(0 0 0 / 0.05));
+    pointer-events: none;
+}
+[data-pg-slider="side"] > [data-pg-slider-controls] {
+    grid-area: media;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    padding: 0 var(--pg-slider-gap) var(--pg-slider-gap);
+    pointer-events: none;
+}
+[data-pg-slider="side"] [data-pg-slider-controls] > * {
+    pointer-events: auto;
+}
+[data-pg-slider="side"] :is([data-pg-slider-prev], [data-pg-slider-next]) {
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--pg-slider-control, #fff);
+    cursor: pointer;
+}
+[data-pg-slider="side"] [data-pg-slider-prev] {
+    grid-column: 1;
+}
+[data-pg-slider="side"] [data-pg-slider-next] {
+    grid-column: 3;
+}
+[data-pg-slider="side"] [data-pg-slider-arrow] {
+    display: block;
+    width: auto;
+    height: 1.5rem;
+}
+[data-pg-slider="side"] [data-pg-slider-prev] [data-pg-slider-arrow] {
+    transform: rotate(180deg);
+}
+[data-pg-slider="side"] :is([data-pg-slider-prev], [data-pg-slider-next]).swiper-button-disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+[data-pg-slider="side"] [data-pg-slider-dots] {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+    position: static;
+    width: auto;
+    transform: none;
+}
+[data-pg-slider="side"] [data-pg-slider-dots].swiper-pagination-bullets-dynamic {
+    position: relative;
+    left: auto;
+    transform: none;
+}
+[data-pg-slider="side"] [data-pg-slider-toggle] {
+    grid-row: 2;
+    grid-column: 3;
+    justify-self: end;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.35);
+    color: var(--pg-slider-control, #fff);
+    cursor: pointer;
+}
+@media (min-width: 62rem) {
+    [data-pg-slider="side"] {
+        grid-template-columns: 2fr 3fr;
+        grid-template-areas: "text media" "controls media";
+        grid-template-rows: auto auto;
+        align-content: center;
+        column-gap: clamp(2rem, 5vw, 6.25rem);
+        row-gap: 1rem;
+    }
+    [data-pg-slider="side"] > [data-pg-slider-content] {
+        align-self: end;
+    }
+    /* Beside the slider, not over a picture: the accent colour. */
+    [data-pg-slider="side"] > [data-pg-slider-controls] {
+        grid-area: controls;
+        align-self: start;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0;
+        --swiper-pagination-color: var(--pg-slider-accent, currentColor);
+        --swiper-pagination-bullet-inactive-color: var(--pg-slider-accent, currentColor);
+        --swiper-pagination-bullet-inactive-opacity: 0.35;
+    }
+    [data-pg-slider="side"] :is([data-pg-slider-prev], [data-pg-slider-next]) {
+        color: var(--pg-slider-accent, currentColor);
+    }
+    [data-pg-slider="side"] [data-pg-slider-prev] {
+        order: 1;
+    }
+    [data-pg-slider="side"] [data-pg-slider-dots] {
+        order: 2;
+    }
+    [data-pg-slider="side"] [data-pg-slider-next] {
+        order: 3;
+    }
+    /* As big as an arrow, beside them. */
+    [data-pg-slider="side"] [data-pg-slider-toggle] {
+        order: 4;
+        width: 2.5rem;
+        height: 2.5rem;
+        background: none;
+        color: var(--pg-slider-accent, currentColor);
+        border: 1px solid currentColor;
+    }
+}
+
+/* ── cards: a row of cards, a part of the next one showing ───────────── */
+
+/* A phone, up to 62rem: no Swiper — the row is the browser's own sideways
+   scroll, each card --pg-slider-card wide. From 62rem on: Swiper, with
+   --pg-slider-cards of them across (a half one at the end says there is
+   more). --pg-slider-edge is the room at the row's ends. */
+[data-pg-slider="cards"] {
+    --pg-slider-card: 60vw;
+    --pg-slider-cards: 5.5;
+    --pg-slider-edge: 15px;
+}
+[data-pg-slider="cards"] > .swiper {
+    --pg-slider-space: 15px;
+}
+@media (min-width: 21.9375rem) {
+    [data-pg-slider="cards"] {
+        --pg-slider-card: 37vw;
+    }
+}
+@media (min-width: 36.0625rem) {
+    [data-pg-slider="cards"] {
+        --pg-slider-card: 25vw;
+    }
+}
+@media (min-width: 48.0625rem) {
+    [data-pg-slider="cards"] {
+        --pg-slider-card: 20vw;
+    }
+}
+@media (max-width: 61.9375rem) {
+    /* Swiper's own wrapper is content-box: the padding would make it
+       wider than the row. */
+    [data-pg-slider="cards"] > .swiper > .swiper-wrapper {
+        box-sizing: border-box;
+        gap: var(--pg-slider-space);
+        padding-inline: var(--pg-slider-edge);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+    [data-pg-slider="cards"] > .swiper > .swiper-wrapper::-webkit-scrollbar {
+        display: none;
+    }
+    [data-pg-slider="cards"] .swiper-slide {
+        width: var(--pg-slider-card);
+    }
+}
+@media (min-width: 62rem) {
+    [data-pg-slider="cards"] {
+        --pg-slider-edge: 28px;
+    }
+    [data-pg-slider="cards"] > .swiper {
+        padding-inline: var(--pg-slider-edge);
+    }
+    [data-pg-slider="cards"] .swiper-slide {
+        width: calc((100% - (var(--pg-slider-cards) - 1) * var(--pg-slider-space)) / var(--pg-slider-cards));
+    }
+}
+@media (min-width: 75rem) {
+    [data-pg-slider="cards"] {
+        --pg-slider-cards: 6.5;
+    }
+}
+@media (min-width: 87.5rem) {
+    [data-pg-slider="cards"] {
+        --pg-slider-cards: 7.5;
+    }
+    [data-pg-slider="cards"] > .swiper {
+        --pg-slider-space: 20px;
+    }
+}
+@media (min-width: 120rem) {
+    [data-pg-slider="cards"] {
+        --pg-slider-cards: 8;
+    }
+    [data-pg-slider="cards"] > .swiper {
+        --pg-slider-space: 28px;
+    }
+}
+/* Wholly past the start edge: its sliver in the padding goes. */
+[data-pg-slider="cards"] .swiper-slide[data-pg-slider-out] {
+    visibility: hidden;
+}
+/* A card: the picture, and whatever else over it, in the middle — in the
+   slide itself or in the one link that fills it. */
+[data-pg-slider="cards"] .swiper-slide,
+[data-pg-slider="cards"] .swiper-slide > a:only-child {
+    display: grid;
+    place-items: center;
+    height: auto;
+}
+[data-pg-slider="cards"] .swiper-slide > a:only-child {
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+[data-pg-slider="cards"] .pg-imageGroup {
+    grid-area: 1 / 1;
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--pg-slider-ratio, 1);
+    overflow: clip;
+}
+[data-pg-slider="cards"] .pg-imageGroup > :is(img, video, picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+[data-pg-slider="cards"] .pg-imageGroup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--pg-slider-shade, rgb(0 0 0 / 0.5));
+    transition: background-color 0.3s ease;
+    pointer-events: none;
+}
+[data-pg-slider="cards"] :is(.swiper-slide, .swiper-slide > a:only-child) > :not(.pg-imageGroup, a) {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 1;
+    max-width: calc(100% - 1.25rem);
+    text-align: center;
+}
+/* The arrows: wherever they are in the root, side by side, squares. */
+[data-pg-slider="cards"] :is([data-pg-slider-prev], [data-pg-slider-next]) {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--pg-slider-accent, #18181b);
+    color: var(--pg-slider-control, #fff);
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+[data-pg-slider="cards"] :is([data-pg-slider-prev], [data-pg-slider-next]) > [data-pg-slider-arrow] {
+    width: 0.6rem;
+    height: 1.1rem;
+}
+[data-pg-slider="cards"] [data-pg-slider-prev] > [data-pg-slider-arrow] {
+    transform: rotate(180deg);
+}
+[data-pg-slider="cards"] :is([data-pg-slider-prev], [data-pg-slider-next]).swiper-button-disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+/* Under 62rem nothing to press: the browser scrolls. */
+@media (max-width: 61.9375rem) {
+    [data-pg-slider="cards"] :is([data-pg-slider-prev], [data-pg-slider-next]) {
+        display: none;
+    }
+}
+
+/* cards with data-pg-slider-grow: whole cards, 16 / 9, a card grows under
+   the mouse; arrows put in the .swiper sit over the row's sides. Its
+   defaults are :where()d down to the plain cards' weight and come after
+   them, so a site's own values still win. */
+[data-pg-slider="cards"]:where([data-pg-slider-grow]) {
+    --pg-slider-card: 75vw;
+    --pg-slider-cards: 4;
+}
+[data-pg-slider="cards"]:where([data-pg-slider-grow]) > .swiper {
+    --pg-slider-space: 10px;
+}
+@media (min-width: 21.9375rem) {
+    [data-pg-slider="cards"]:where([data-pg-slider-grow]) {
+        --pg-slider-card: 60vw;
+    }
+}
+@media (min-width: 36.0625rem) {
+    [data-pg-slider="cards"]:where([data-pg-slider-grow]) {
+        --pg-slider-card: 40vw;
+    }
+}
+@media (min-width: 62rem) {
+    [data-pg-slider="cards"]:where([data-pg-slider-grow]) > .swiper {
+        --pg-slider-space: 23px;
+    }
+}
+@media (min-width: 75rem) {
+    [data-pg-slider="cards"]:where([data-pg-slider-grow]) {
+        --pg-slider-cards: 5;
+    }
+}
+@media (min-width: 87.5rem) {
+    [data-pg-slider="cards"]:where([data-pg-slider-grow]) {
+        --pg-slider-cards: 6;
+    }
+    [data-pg-slider="cards"]:where([data-pg-slider-grow]) > .swiper {
+        --pg-slider-space: 23px;
+    }
+}
+/* Room above and below for a card that grows, and for its shadow. */
+[data-pg-slider="cards"][data-pg-slider-grow] > .swiper {
+    padding-block: 15px 10px;
+}
+/* From 62rem on the row is cut 16px out from the cards — room for one
+   that grows, and less than the gap, so the next card shows no sliver. */
+@media (min-width: 62rem) {
+    [data-pg-slider="cards"][data-pg-slider-grow] > .swiper {
+        margin-inline: calc(var(--pg-slider-edge) - 16px);
+        padding: 25px 16px;
+    }
+}
+[data-pg-slider="cards"][data-pg-slider-grow] .pg-imageGroup {
+    aspect-ratio: var(--pg-slider-ratio, 16 / 9);
+}
+/* The veil: dark at the foot only, under the name; it stays as it is. */
+[data-pg-slider="cards"][data-pg-slider-grow] .pg-imageGroup::after {
+    background: var(--pg-slider-shade, linear-gradient(180deg, transparent 70%, rgb(0 0 0 / 0.8)));
+}
+[data-pg-slider="cards"][data-pg-slider-grow] :is(.swiper-slide, .swiper-slide > a:only-child) > :not(.pg-imageGroup, a) {
+    align-self: end;
+    justify-self: start;
+    max-width: calc(100% - 20px);
+    margin: 10px;
+    text-align: start;
+}
+[data-pg-slider="cards"][data-pg-slider-grow] .swiper-slide {
+    transition: scale 0.2s ease;
+}
+/* Arrows in the .swiper: round, over the row's ends, in the middle. */
+[data-pg-slider="cards"] > .swiper > :is([data-pg-slider-prev], [data-pg-slider-next]) {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 50%;
+    translate: 0 -50%;
+    background: var(--pg-slider-accent, #262626);
+    box-shadow: 0 0 10px 3px rgb(0 0 0 / 0.2);
+}
+[data-pg-slider="cards"] > .swiper > [data-pg-slider-prev] {
+    left: 0;
+}
+[data-pg-slider="cards"] > .swiper > [data-pg-slider-next] {
+    right: 0;
+}
+
+/* ── hero: a whole screen of pictures and videos, the words over them ── */
+
+/* --pg-slider-height tall (100svh). The pictures' .swiper fills it; the
+   words' .swiper — data-pg-slider-text — sits over them: at the foot in
+   the middle on a phone, above the dots; at the bottom left from 62rem. */
+[data-pg-slider="hero"] {
+    height: var(--pg-slider-height, 100svh);
+    overflow: clip;
+    color: var(--pg-slider-control, #fff);
+}
+[data-pg-slider="hero"] > .swiper:not([data-pg-slider-text]) {
+    position: absolute;
+    inset: 0;
+}
+[data-pg-slider="hero"] > .swiper:not([data-pg-slider-text]) .swiper-slide > .pg-imageGroup {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+}
+[data-pg-slider="hero"] .swiper-slide > .pg-imageGroup > :is(img, video, picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* Dark at the foot under the words and dots, and from the top edge a
+   soft band — for a header laid over it, or none. */
+[data-pg-slider="hero"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(
+        --pg-slider-shade,
+        linear-gradient(rgb(0 0 0 / 0.44), rgb(0 0 0 / 0.38) 17%, rgb(0 0 0 / 0.29) 33%, rgb(0 0 0 / 0.17) 50%, rgb(0 0 0 / 0.08) 67%, rgb(0 0 0 / 0.03) 83%, transparent) top / 100% 12.75rem no-repeat,
+        linear-gradient(to top, rgb(0 0 0 / 0.56), transparent 30%)
+    );
+    pointer-events: none;
+}
+/* A picture — not a video — slowly comes closer while it is in sight. */
+@media (prefers-reduced-motion: no-preference) {
+    [data-pg-slider="hero"] .swiper-slide > .pg-imageGroup > img {
+        transition: scale 14.5s ease;
+    }
+    [data-pg-slider="hero"] .swiper-slide-active > .pg-imageGroup > img {
+        scale: 1.1;
+    }
+}
+[data-pg-slider="hero"] > .swiper[data-pg-slider-text] {
+    position: absolute;
+    left: 50%;
+    bottom: 4.0625rem;
+    z-index: 2;
+    width: min(26rem, 100% - 2 * var(--pg-slider-gap));
+    translate: -50% 0;
+    text-align: center;
+}
+/* Drifting in and out, the words pass their box: only the screen's
+   edge cuts them, not the box's. */
+[data-pg-slider="hero"] > .swiper[data-pg-slider-text] {
+    overflow: visible;
+}
+/* Fading, the words are stacked: each takes the whole width, and all
+   as tall as the longest — so each sits on the foot, two lines or three. */
+[data-pg-slider="hero"] > .swiper[data-pg-slider-text] .swiper-slide {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: auto;
+}
+@media (min-width: 62rem) {
+    [data-pg-slider="hero"] > .swiper[data-pg-slider-text] {
+        left: 2.3rem;
+        bottom: 2rem;
+        width: min(25rem, 55vw);
+        translate: none;
+        text-align: start;
+    }
+}
+[data-pg-slider="hero"] [data-pg-slider-dots] {
+    position: absolute;
+    left: 50%;
+    /* Centred where the site has them: 39px up; 49px from 62rem. */
+    bottom: 1.625rem;
+    z-index: 3;
+    display: flex;
+    gap: 0.75rem;
+    width: auto;
+    translate: -50% 0;
+}
+@media (min-width: 62rem) {
+    [data-pg-slider="hero"] [data-pg-slider-dots] {
+        bottom: 2.25rem;
+    }
+}
+
+/* Ring dots, any type: a dot, and round the one in sight the time to the
+   next slide drawn as it goes (all of it when nothing moves by itself). */
+[data-pg-slider] [data-pg-slider-dots="rings"] .swiper-pagination-bullet {
+    width: auto;
+    height: auto;
+    margin: 0 !important;
+    padding: 0.4rem;
+    background: none;
+    /* Swiper's own: the others dim, the one in sight whole. */
+    opacity: 0.2;
+    transition: opacity 0.3s;
+}
+[data-pg-slider] [data-pg-slider-dots="rings"] .swiper-pagination-bullet-active {
+    opacity: 1;
+}
+@media (hover: hover) {
+    [data-pg-slider] [data-pg-slider-dots="rings"] .swiper-pagination-bullet:not(.swiper-pagination-bullet-active):hover {
+        opacity: 0.6;
+    }
+}
+[data-pg-slider] [data-pg-slider-dots="rings"] svg {
+    display: block;
+    width: 0.8125rem;
+    height: 0.8125rem;
+    rotate: -90deg;
+    overflow: visible;
+}
+[data-pg-slider] [data-pg-slider-ring-dot] {
+    fill: var(--pg-slider-control, #fff);
+}
+[data-pg-slider] [data-pg-slider-ring-time] {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 3;
+}
+[data-pg-slider] .swiper-pagination-bullet-active [data-pg-slider-ring-time] {
+    stroke: var(--pg-slider-control, #fff);
+    stroke-dasharray: 1;
+    stroke-dashoffset: var(--pg-slider-left, 0);
+}
+
+/* ── columns: pictures flowing up and down, side by side ─────────────── */
+
+/* A phone: the columns first, the words under them; each picture as wide
+   as its column, --pg-slider-tile tall. From 62rem on: the words at the
+   left, the columns at the right, each picture a square of
+   --pg-slider-tile. The columns are --pg-slider-height tall. */
+[data-pg-slider="columns"] {
+    display: grid;
+    grid-template-areas: "media" "text";
+    gap: 1.5rem;
+}
+[data-pg-slider="columns"] > [data-pg-slider-content] {
+    grid-area: text;
+}
+/* A line above and below: the pictures are cut there, the line gives
+   the cut an edge. On a phone the columns' own, from 62rem on the whole
+   slider's — across the words too. */
+[data-pg-slider="columns"] [data-pg-slider-columns] {
+    grid-area: media;
+    position: relative;
+    box-sizing: border-box;
+    border-block: 1px solid var(--pg-slider-line, rgb(128 128 128 / 0.3));
+    display: flex;
+    gap: var(--pg-slider-column-gap, 1rem);
+    height: var(--pg-slider-height, 465px);
+    min-width: 0;
+}
+/* Swiper gives a vertical slider touch-action: pan-x — a finger on the
+   columns could not scroll the page. They never move by hand: the page
+   has the finger back. */
+[data-pg-slider="columns"] [data-pg-slider-columns] > .swiper {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    touch-action: auto;
+    --pg-slider-space: 15px;
+}
+[data-pg-slider="columns"] .swiper-slide {
+    height: auto;
+}
+/* The 1st, 3rd… column: half a step down — two whole pictures at its
+   middle, the gap between them on the centre line. The 2nd, 4th…: one
+   picture at the middle, the next ones cut at the edges. */
+[data-pg-slider="columns"] [data-pg-slider-columns] > .swiper:nth-of-type(odd) > .swiper-wrapper {
+    translate: 0 calc((var(--pg-slider-tile, 13.125rem) + var(--pg-slider-space)) / 2);
+}
+[data-pg-slider="columns"] .swiper-slide > .pg-imageGroup {
+    position: relative;
+    width: 100%;
+    height: var(--pg-slider-tile, 13.125rem);
+    overflow: clip;
+}
+[data-pg-slider="columns"] .swiper-slide > .pg-imageGroup > :is(img, video, picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+[data-pg-slider="columns"] .swiper-slide > .pg-imageGroup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--pg-slider-shade, rgb(0 0 0 / 0.3));
+    pointer-events: none;
+}
+/* The toggle: the columns' bottom right corner. It may sit on a picture
+   or in the gap between two, on the page — a thin ring keeps it seen. */
+[data-pg-slider="columns"] [data-pg-slider-columns] > [data-pg-slider-toggle] {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.55);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.4);
+    color: var(--pg-slider-control, #fff);
+    cursor: pointer;
+}
+@media (min-width: 62rem) {
+    [data-pg-slider="columns"] {
+        grid-template-columns: 1fr auto;
+        grid-template-areas: "text media";
+        align-items: center;
+        column-gap: 3rem;
+        border-block: 1px solid var(--pg-slider-line, rgb(128 128 128 / 0.3));
+    }
+    [data-pg-slider="columns"] [data-pg-slider-columns] {
+        border-block: 0;
+        gap: var(--pg-slider-column-gap, 2.8rem);
+        height: var(--pg-slider-height, 555px);
+    }
+    [data-pg-slider="columns"] [data-pg-slider-columns] > .swiper {
+        flex: 0 0 auto;
+        width: var(--pg-slider-tile, 13.125rem);
+        --pg-slider-space: 45px;
+    }
+    [data-pg-slider="columns"] .swiper-slide > .pg-imageGroup {
+        height: auto;
+        aspect-ratio: 1;
+    }
+}
+
+@media (hover: hover) {
+    /* cards, grow: under the mouse a card grows — with Swiper only; the
+       browser's own scroll has no room for it. */
+    [data-pg-slider="cards"][data-pg-slider-grow][data-pg-slider-ready] .swiper-slide:hover {
+        scale: 1.05;
+    }
+    [data-pg-slider="cards"][data-pg-slider-grow] .swiper-slide:hover .pg-imageGroup::after {
+        background: var(--pg-slider-shade-hover, var(--pg-slider-shade, linear-gradient(180deg, transparent 70%, rgb(0 0 0 / 0.8))));
+    }
+    /* Arrows over the row: there once the mouse is on it, or a key on them. */
+    [data-pg-slider="cards"] > .swiper > :is([data-pg-slider-prev], [data-pg-slider-next]) {
+        opacity: 0;
+    }
+    [data-pg-slider="cards"] > .swiper:hover > :is([data-pg-slider-prev], [data-pg-slider-next]),
+    [data-pg-slider="cards"] > .swiper > :is([data-pg-slider-prev], [data-pg-slider-next]):focus-visible {
+        opacity: 1;
+    }
+    [data-pg-slider="cards"] > .swiper:hover > :is([data-pg-slider-prev], [data-pg-slider-next]).swiper-button-disabled {
+        opacity: 0.4;
+    }
+    /* cards: the veil lifts under the mouse. */
+    [data-pg-slider="cards"] .swiper-slide:hover .pg-imageGroup::after {
+        background: var(--pg-slider-shade-hover, rgb(0 0 0 / 0.2));
+    }
+    [data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next]):not(.swiper-button-disabled):hover {
+        opacity: 0.75;
+    }
+    /* The toggle fades as the arrows do: its colours stay the site's. */
+    [data-pg-slider] [data-pg-slider-toggle]:hover {
+        opacity: 0.75;
+    }
+}
+[data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next], [data-pg-slider-toggle]):focus-visible {
+    outline: 2px solid var(--pg-slider-control, #fff);
+    outline-offset: 2px;
+}
+/* cards: the arrows are on the page, not on a picture. */
+[data-pg-slider="cards"] :is([data-pg-slider-prev], [data-pg-slider-next]):focus-visible {
+    outline-color: var(--pg-slider-accent, currentColor);
+}
+
+/* ── gallery: a product's pictures, the small ones under them ─────────── */
+
+/* The big picture: --pg-slider-ratio (2 / 3), filling its box. Below 62rem
+   the arrows at its sides and white dots; from 62rem the small pictures
+   do the arrows' work, and the dots sit on a pill. */
+[data-pg-slider="gallery"] {
+    --pg-slider-shade: transparent;
+}
+[data-pg-slider="gallery"] > * > .swiper:not([data-pg-slider-thumbs]),
+[data-pg-slider="gallery"] > .swiper:not([data-pg-slider-thumbs]) {
+    position: relative;
+}
+[data-pg-slider="gallery"] .swiper:not([data-pg-slider-thumbs]) .pg-imageGroup {
+    position: relative;
+    display: block;
+    aspect-ratio: var(--pg-slider-ratio, 2 / 3);
+    overflow: clip;
+}
+[data-pg-slider="gallery"] .swiper-slide .pg-imageGroup > :is(img, picture, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+[data-pg-slider="gallery"] a[data-pg-slider-zoom] {
+    display: block;
+    cursor: zoom-in;
+}
+[data-pg-slider="gallery"] a[data-pg-slider-zoom]:focus-visible {
+    outline: 2px solid var(--pg-slider-accent, #de0404);
+    outline-offset: -4px;
+}
+[data-pg-slider="gallery"] :is([data-pg-slider-prev], [data-pg-slider-next]) {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    margin: 0;
+    padding: 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--pg-slider-control, #fff);
+    filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.4));
+    translate: 0 -50%;
+    cursor: pointer;
+}
+[data-pg-slider="gallery"] [data-pg-slider-prev] {
+    left: 0.6rem;
+}
+[data-pg-slider="gallery"] [data-pg-slider-next] {
+    right: 0.6rem;
+}
+[data-pg-slider="gallery"] [data-pg-slider-arrow] {
+    display: block;
+    width: auto;
+    height: 2rem;
+}
+[data-pg-slider="gallery"] [data-pg-slider-prev] [data-pg-slider-arrow] {
+    rotate: 180deg;
+}
+[data-pg-slider="gallery"] :is([data-pg-slider-prev], [data-pg-slider-next]).swiper-button-disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+[data-pg-slider="gallery"] [data-pg-slider-dots] {
+    position: absolute;
+    bottom: 0.7rem;
+    left: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    width: auto;
+    translate: -50% 0;
+}
+[data-pg-slider="gallery"] [data-pg-slider-dots] .swiper-pagination-bullet {
+    opacity: 0.5;
+}
+[data-pg-slider="gallery"] [data-pg-slider-dots] .swiper-pagination-bullet-active {
+    opacity: 1;
+}
+@media (min-width: 62rem) {
+    [data-pg-slider="gallery"] :is([data-pg-slider-prev], [data-pg-slider-next]) {
+        display: none;
+    }
+    [data-pg-slider="gallery"] [data-pg-slider-dots] {
+        bottom: 0.95rem;
+        padding: 0.5625rem;
+        border-radius: 3rem;
+        background: #fff;
+        box-shadow: 0 0 8px -6px rgb(0 0 0 / 0.75);
+    }
+    [data-pg-slider="gallery"] [data-pg-slider-dots] .swiper-pagination-bullet {
+        background: rgb(0 0 0 / 0.25);
+        opacity: 1;
+    }
+    [data-pg-slider="gallery"] [data-pg-slider-dots] .swiper-pagination-bullet-active {
+        background: var(--pg-slider-accent, #de0404);
+    }
+}
+
+/* The small pictures: --pg-slider-thumb wide (6.25rem), the big one's
+   shape; the one in sight ringed in the accent. */
+[data-pg-slider="gallery"] .swiper[data-pg-slider-thumbs] {
+    --pg-slider-space: 6px;
+    padding: 0.625rem 0.8rem;
+}
+[data-pg-slider="gallery"] [data-pg-slider-thumbs] .swiper-slide {
+    width: var(--pg-slider-thumb, 6.25rem);
+    border: 2px solid transparent;
+    border-radius: 6px;
+    overflow: clip;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+[data-pg-slider="gallery"] [data-pg-slider-thumbs] .pg-imageGroup {
+    display: block;
+    aspect-ratio: var(--pg-slider-ratio, 2 / 3);
+}
+[data-pg-slider="gallery"] [data-pg-slider-thumbs] .swiper-slide-thumb-active {
+    border-color: var(--pg-slider-accent, #de0404);
+}
+
+/* The buttons that leave one kind: a ring round whatever is in them — a
+   swatch, a picture — the one pressed in the accent. */
+[data-pg-slider="gallery"] button[data-pg-slider-filter] {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 3.125rem;
+    height: 3.125rem;
+    margin: 0;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+[data-pg-slider="gallery"] [data-pg-slider-filter] > * {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    overflow: clip;
+    box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.35);
+}
+[data-pg-slider="gallery"] [data-pg-slider-filter] .pg-imageGroup > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+[data-pg-slider="gallery"] [data-pg-slider-filter][aria-pressed="true"] {
+    border-color: var(--pg-slider-accent, #de0404);
+}
+[data-pg-slider="gallery"] [data-pg-slider-filter]:focus-visible {
+    outline: 2px solid var(--pg-slider-accent, #de0404);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    [data-pg-slider="gallery"] [data-pg-slider-thumbs] .swiper-slide:not(.swiper-slide-thumb-active):hover {
+        border-color: rgb(128 128 128 / 0.5);
+    }
+    [data-pg-slider="gallery"] [data-pg-slider-filter][aria-pressed="false"]:hover {
+        border-color: rgb(128 128 128 / 0.5);
+    }
+    [data-pg-slider="gallery"] :is([data-pg-slider-prev], [data-pg-slider-next]):not(.swiper-button-disabled):hover {
+        opacity: 0.75;
+    }
+}
+
+/* ── the dialog a gallery's pictures open in, whole ───────────────────── */
+
+/* The page stays still under it — with Lenis too, which stops by itself
+   as the page clips. */
+html:has([data-pg-slider-viewer][open]) {
+    overflow: clip;
+}
+[data-pg-slider-viewer] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(10 10 10 / 0.94);
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.3s, overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+}
+[data-pg-slider-viewer][open] {
+    opacity: 1;
+}
+@starting-style {
+    [data-pg-slider-viewer][open] {
+        opacity: 0;
+    }
+}
+[data-pg-slider-viewer]::backdrop {
+    background: transparent;
+}
+[data-pg-slider-viewer] > .swiper {
+    width: 100%;
+    height: 100%;
+}
+/* Each picture whole, as large as the screen lets it be. */
+/* The box is the picture: its own shape, as large as the screen lets it
+   be — around it, a press closes the dialog. */
+[data-pg-slider-viewer] .swiper-slide {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 3.5rem 0.75rem;
+    box-sizing: border-box;
+}
+[data-pg-slider-viewer] .pg-imageGroup {
+    display: block;
+    max-width: 100%;
+}
+[data-pg-slider-viewer] .pg-imageGroup > img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100dvh - 7rem);
+}
+[data-pg-slider-viewer] [data-pg-slider-viewer-count] {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 2;
+    margin: 0;
+    width: auto;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+[data-pg-slider-viewer] button {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+    cursor: pointer;
+}
+[data-pg-slider-viewer] button svg {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+}
+[data-pg-slider-viewer] [data-pg-slider-viewer-close] {
+    top: 0.6rem;
+    right: 0.6rem;
+}
+[data-pg-slider-viewer] :is([data-pg-slider-viewer-prev], [data-pg-slider-viewer-next]) {
+    top: 50%;
+    translate: 0 -50%;
+}
+[data-pg-slider-viewer] [data-pg-slider-viewer-prev] {
+    left: 0.6rem;
+}
+[data-pg-slider-viewer] [data-pg-slider-viewer-next] {
+    right: 0.6rem;
+}
+[data-pg-slider-viewer] [data-pg-slider-viewer-prev] svg {
+    rotate: 180deg;
+}
+[data-pg-slider-viewer] button.swiper-button-disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+[data-pg-slider-viewer] button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+/* On a phone a finger moves them: the arrows would cover the picture. */
+@media (max-width: 47.9375rem) {
+    [data-pg-slider-viewer] :is([data-pg-slider-viewer-prev], [data-pg-slider-viewer-next]) {
+        display: none;
+    }
+}
+@media (min-width: 62rem) {
+    [data-pg-slider-viewer] .swiper-slide {
+        padding: 4rem 5rem;
+    }
+    [data-pg-slider-viewer] .pg-imageGroup > img {
+        max-height: calc(100dvh - 8rem);
+    }
+}
+@media (hover: hover) {
+    [data-pg-slider-viewer] button:not(.swiper-button-disabled):hover {
+        background: rgb(255 255 255 / 0.22);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-pg-slider-viewer] {
+        transition: none;
+    }
+}

@@ -1,0 +1,1250 @@
+<!doctype html>
+<!-- Open by double-clicking: everything loads from this package's own
+     address on jsDelivr, pinned to a release — Swiper with it, from inside
+     the package — so the page and the code always match. Each section is
+     one slider type; ?lenis switches the page's scroll to Lenis. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>slider — example</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.0.0/index.css" />
+        <style>
+            :root {
+                --bg: #f6f6f4;
+                --surface: #ffffff;
+                --fg: #18181b;
+                --muted: #6b6b72;
+                --line: #e4e4e0;
+                --red: #ff0033;
+                color-scheme: light;
+            }
+            /* Dark: as the switch says — or the system, its default. */
+            :root[data-scheme="dark"] {
+                --bg: #111113;
+                --surface: #1b1b1f;
+                --fg: #ededef;
+                --muted: #9a9aa3;
+                --line: #2c2c31;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--fg);
+                background: var(--bg);
+                overflow-x: clip;
+            }
+            a {
+                color: inherit;
+            }
+            code {
+                font:
+                    0.85em/1.4 ui-monospace,
+                    SFMono-Regular,
+                    Menlo,
+                    monospace;
+                padding: 0.15em 0.4em;
+                border-radius: 0.35em;
+                background: color-mix(in srgb, var(--fg) 8%, transparent);
+            }
+            main {
+                max-width: 64rem;
+                margin: 0 auto;
+                padding: 3rem 1.25rem 6rem;
+                display: grid;
+                gap: 4rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            h2 {
+                font-size: 1.1rem;
+                margin-bottom: 0.5rem;
+            }
+            section > p,
+            header > p {
+                color: var(--muted);
+                margin-bottom: 1rem;
+                max-width: 46rem;
+            }
+            .label {
+                font-size: 0.75rem;
+                font-weight: 600;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--red);
+                margin-bottom: 0.75rem;
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                align-items: center;
+            }
+            .row a {
+                font-size: 0.85rem;
+                text-decoration: none;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                background: var(--surface);
+            }
+            .row [aria-current="true"] {
+                background: var(--fg);
+                color: var(--bg);
+                border-color: var(--fg);
+            }
+            /* 1 · The banner: the line over the picture is the site's. */
+            .banner {
+                border-radius: 0.75rem;
+                overflow: clip;
+            }
+            .banner h2 {
+                margin: 0;
+                color: #fff;
+                font-weight: 300;
+                font-size: clamp(1.3rem, 4vw, 3.1rem);
+                line-height: 1.5;
+                text-shadow: 1px 1px 0 rgb(0 0 0 / 0.3);
+            }
+            /* The toggle shows what pressing it does: pause while moving,
+               play while held. */
+            [data-pg-slider-toggle] .play,
+            [data-pg-slider-toggle][aria-pressed="true"] .pause {
+                display: none;
+            }
+            [data-pg-slider-toggle][aria-pressed="true"] .play {
+                display: block;
+            }
+            .switches {
+                display: grid;
+                gap: 0.6rem;
+                margin-bottom: 1.25rem;
+            }
+            .row > span {
+                min-width: 7.5rem;
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+            /* 2 · The backdrop: the salon's gold — a gradient through the
+               letters, the buttons and the bar. */
+            .salon {
+                --gold: linear-gradient(45deg, #b16c0d 0%, #dab44f 7%, #fdf080 33%, #e4c45c 66%, #f1db6f 75%, #dab44f 90%, #b16c0d 100%);
+                --pg-slider-shade: rgb(0 0 0 / 0.35);
+                border-radius: 0.75rem;
+                overflow: clip;
+            }
+            .salon [data-pg-slider-content] {
+                display: grid;
+                justify-items: center;
+                gap: 1.25rem;
+                padding: 4.5rem 1.25rem 5rem;
+            }
+            /* The gold is painted inside the box: the italic's last stroke
+               leans out of it, so the box is a little wider. */
+            .salon h2 {
+                margin: 0;
+                padding-inline: 0.2em;
+                font:
+                    italic 400 clamp(3rem, 10vw, 7.5rem) / 1.1 "Snell Roundhand",
+                    "Segoe Script",
+                    "Brush Script MT",
+                    cursive;
+                text-align: center;
+                background: var(--gold);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+            .salon .actions {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.6rem;
+            }
+            .salon .actions a {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.5rem 0.75rem;
+                border-radius: 0.35rem;
+                background: var(--gold);
+                color: #000;
+                font-size: 0.9rem;
+                font-weight: 600;
+                text-decoration: none;
+                white-space: nowrap;
+                box-shadow: 0 1px 6px 0 rgb(32 33 36 / 0.28);
+            }
+            .salon .actions svg {
+                width: 1.25rem;
+                height: 1.25rem;
+                fill: currentColor;
+            }
+            .salon [data-pg-slider-dots] .swiper-pagination-progressbar-fill {
+                background: var(--gold);
+            }
+            @media (min-width: 75rem) {
+                .salon [data-pg-slider-content] {
+                    padding: 8.75rem 1.75rem;
+                }
+                .salon .actions {
+                    flex-direction: row;
+                }
+            }
+            @media (hover: hover) {
+                .salon .actions a:hover {
+                    filter: brightness(1.08);
+                }
+            }
+            /* 3 · The side slider: rose controls, a rounded picture with a
+               soft shadow from 62rem on. */
+            .roses {
+                --pg-slider-accent: #e89ea4;
+            }
+            .roses h2 {
+                margin: 0 0 0.5rem;
+                padding-inline: 0.15em;
+                font:
+                    italic 400 clamp(1.6rem, 5vw, 2.6rem) / 1.3 "Snell Roundhand",
+                    "Segoe Script",
+                    "Brush Script MT",
+                    cursive;
+            }
+            .roses [data-pg-slider-content] p {
+                color: var(--fg);
+                margin: 0;
+            }
+            .roses > .swiper {
+                border-radius: 0.75rem;
+            }
+            @media (min-width: 62rem) {
+                .roses > .swiper {
+                    border-radius: 2.2rem;
+                    box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.3);
+                }
+                .roses :is([data-pg-slider-prev], [data-pg-slider-next], [data-pg-slider-toggle]) {
+                    width: 2.5rem;
+                    height: 2.5rem;
+                    padding: 0;
+                    border-radius: 50%;
+                    border: 0;
+                    background: #e89ea4;
+                    color: #fff;
+                }
+                .roses [data-pg-slider-arrow] {
+                    height: 1rem;
+                }
+            }
+            @media (hover: hover) {
+                .roses :is([data-pg-slider-prev], [data-pg-slider-next], [data-pg-slider-toggle]):hover {
+                    opacity: 0.8;
+                }
+            }
+            /* 4 · The columns: rounded pictures, a quiet outlined link. */
+            .flow .swiper-slide > .pg-imageGroup {
+                border-radius: 0.7rem;
+            }
+            .flow h2 {
+                margin: 0 0 0.5rem;
+                font-weight: 400;
+                font-size: clamp(1.3rem, 4vw, 2.8rem);
+                letter-spacing: 0.02em;
+            }
+            .flow [data-pg-slider-content] p {
+                margin: 0 0 1.5rem;
+                max-width: 28rem;
+            }
+            .flow .more {
+                display: inline-flex;
+                padding: 0.6rem 1rem;
+                border: 1px solid currentColor;
+                border-radius: 999px;
+                font-size: 0.9rem;
+                font-weight: 600;
+                text-decoration: none;
+                transition: background-color 0.3s ease;
+            }
+            @media (hover: hover) {
+                .flow .more:hover {
+                    background: color-mix(in srgb, var(--fg) 8%, transparent);
+                }
+            }
+            /* 5 · The cards: across the whole page, as in a shop's row. */
+            .shelf {
+                margin-inline: calc(50% - 50vw);
+                --pg-slider-accent: var(--red);
+            }
+            .shelf .head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                margin-bottom: 1rem;
+                padding-inline: var(--pg-slider-edge);
+            }
+            .shelf h2 {
+                margin: 0;
+                font-size: clamp(1.1rem, 2vw, 1.5rem);
+                font-weight: 600;
+            }
+            .shelf .tools {
+                display: flex;
+                align-items: center;
+                gap: 0.9rem;
+            }
+            .shelf .tools > div {
+                display: flex;
+                gap: 5px;
+            }
+            .shelf .tools a {
+                color: var(--muted);
+                font-size: 0.9rem;
+            }
+            .shelf .swiper-slide {
+                border-radius: 15px;
+                overflow: clip;
+            }
+            .shelf .swiper-slide p {
+                margin: 0;
+                color: #fff;
+                font-weight: 600;
+                font-size: clamp(1rem, 2vw, 1.5rem);
+                text-shadow: 0 0 2px #000;
+            }
+            @media (min-width: 62rem) {
+                .shelf .head {
+                    margin-bottom: 2rem;
+                }
+            }
+            @media (hover: hover) {
+                .shelf .tools a:hover {
+                    color: var(--fg);
+                }
+            }
+            /* 6 · Cards that grow: a dark band, two rows, as in a store. */
+            .arcade {
+                margin-inline: calc(50% - 50vw);
+                padding-block: 1.25rem;
+                background: #120708;
+                color: #fff;
+            }
+            .arcade .head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                padding-inline: var(--pg-slider-edge);
+            }
+            .arcade h2 {
+                margin: 0;
+                font-size: clamp(1rem, 2vw, 1.3rem);
+                font-weight: 500;
+            }
+            .arcade .head a {
+                color: rgb(255 255 255 / 0.7);
+                font-size: 0.9rem;
+                text-decoration: none;
+            }
+            .arcade .swiper-slide {
+                border-radius: 8px;
+                box-shadow: 0 1px 6px 0 rgb(32 33 36 / 0.28);
+            }
+            .arcade .swiper-slide > a {
+                border-radius: 8px;
+                overflow: clip;
+            }
+            .arcade .swiper-slide p {
+                margin: 10px;
+                font-size: clamp(0.875rem, 2vw, 1rem);
+            }
+            /* The second row: one card fewer across. */
+            @media (min-width: 62rem) {
+                .arcade {
+                    padding-block: 2.5rem;
+                }
+                .arcade .devices {
+                    --pg-slider-cards: 3;
+                }
+            }
+            @media (min-width: 75rem) {
+                .arcade .devices {
+                    --pg-slider-cards: 4;
+                }
+            }
+            @media (min-width: 87.5rem) {
+                .arcade .devices {
+                    --pg-slider-cards: 5;
+                }
+            }
+            @media (hover: hover) {
+                .arcade .head a:hover {
+                    color: #fff;
+                }
+            }
+            /* 7 · The hero: a whole screen, across the page. */
+            .stage {
+                margin-inline: calc(50% - 50vw);
+            }
+            .stage .kicker {
+                margin: 0 0 0.3rem;
+                font-size: 0.75rem;
+                font-weight: 700;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                opacity: 0.85;
+            }
+            .stage h3 {
+                margin: 0;
+                font-size: 1rem;
+                font-weight: 600;
+                line-height: 2rem;
+                letter-spacing: 0.5px;
+                text-shadow: 0.5px 0.1px 2px rgb(0 0 0 / 0.2);
+            }
+            @media (min-width: 62rem) {
+                .stage h3 {
+                    font-size: 1.1875rem;
+                }
+            }
+            /* 8 · The gallery: a product card, its pictures on the left. */
+            .product {
+                display: flex;
+                flex-direction: column;
+                margin-inline: calc(50% - 50vw);
+                border-block: 1px solid var(--line);
+                background: var(--surface);
+                overflow: clip;
+            }
+            .product .pictures {
+                min-width: 0;
+            }
+            .product .facts {
+                display: flex;
+                flex-direction: column;
+                gap: 0.9375rem;
+                min-width: 0;
+                padding-block: 0.9375rem;
+            }
+            .product .facts > :not(.swatches) {
+                margin: 0;
+                padding-inline: 0.9375rem;
+            }
+            .product h3 {
+                font-size: 1.5625rem;
+                font-weight: 600;
+            }
+            .product .facts p {
+                line-height: 1.5;
+            }
+            .product .swatches {
+                display: flex;
+                gap: 0.3125rem;
+                padding-inline: 0.9375rem;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .product .swatches span:not(.pg-imageGroup) {
+                display: block;
+                background: var(--swatch);
+            }
+            @media (min-width: 48rem) {
+                .product {
+                    flex-direction: row;
+                    margin-inline: 0;
+                    border: 1px solid var(--line);
+                    border-radius: 6px;
+                }
+                .product .pictures {
+                    flex: 0 0 22.875rem;
+                    border-right: 1px solid var(--line);
+                }
+                .product .facts {
+                    flex: 1;
+                    gap: 1.25rem;
+                    padding-block: 1.25rem;
+                }
+                .product .facts > :not(.swatches),
+                .product .swatches {
+                    padding-inline: 1.25rem;
+                }
+            }
+            @media (min-width: 62rem) {
+                .product .facts {
+                    gap: 1.5625rem;
+                    padding-block: 1.5625rem;
+                }
+                .product .facts > :not(.swatches),
+                .product .swatches {
+                    padding-inline: 1.5625rem;
+                }
+            }
+            .types {
+                display: grid;
+                gap: 0.25rem;
+                padding-left: 1.25rem;
+                color: var(--muted);
+            }
+            /* The colour-scheme switch. */
+            .scheme {
+                display: inline-flex;
+                width: fit-content;
+                gap: 0.25rem;
+                margin-top: 1rem;
+                padding: 0.25rem;
+                border: 1px solid var(--line);
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                margin: 0;
+                border: 0;
+                border-radius: 999px;
+                font: inherit;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+                background: none;
+                cursor: pointer;
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--fg);
+            }
+        </style>
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <main>
+            <header>
+                <h1>slider</h1>
+                <p>
+                    Ready-made sliders on Swiper, set up from HTML attributes. Swiper comes inside the package —
+                    <code id="swiper-version">Swiper …</code> — so nothing loads it from another CDN.
+                </p>
+                <div class="row">
+                    <a id="lenis-off" href="?">The browser's own scroll</a>
+                    <a id="lenis-on" href="?lenis">With Lenis</a>
+                </div>
+                <div class="scheme" role="group" aria-label="Colour scheme">
+                    <button type="button" data-scheme-choice="system">System</button>
+                    <button type="button" data-scheme-choice="light">Light</button>
+                    <button type="button" data-scheme-choice="dark">Dark</button>
+                </div>
+            </header>
+
+            <!-- 1 · The banner -->
+            <section>
+                <p class="label">1 · Banner</p>
+                <h2>One slide across: arrows, dots, moving by itself</h2>
+                <p>
+                    <code>data-pg-slider="banner"</code> and Swiper's own markup inside. Every five seconds it moves on
+                    (<code>data-pg-slider-autoplay="5000"</code>); it holds under the mouse, while a key is in it,
+                    off screen and in a hidden tab. The button at the bottom right holds it until pressed again —
+                    with reduced motion it starts held. Arrow keys move it while it is on screen.
+                </p>
+                <div class="switches">
+                    <div class="row">
+                        <span>Dots</span>
+                        <a data-key="dots" data-value="">dynamic</a>
+                        <a data-key="dots" data-value="bullets">every one</a>
+                        <a data-key="dots" data-value="progress">progress bar</a>
+                        <a data-key="dots" data-value="fraction">2 / 3</a>
+                    </div>
+                    <div class="row">
+                        <span>By itself</span>
+                        <a data-key="autoplay" data-value="">every 5 s</a>
+                        <a data-key="autoplay" data-value="off">no — waits for a hand</a>
+                    </div>
+                    <div class="row">
+                        <span>At the end</span>
+                        <a data-key="loop" data-value="">round again</a>
+                        <a data-key="loop" data-value="off">stops</a>
+                    </div>
+                </div>
+                <div class="banner" id="banner" data-pg-slider="banner" data-pg-slider-autoplay="5000" data-pg-slider-loop>
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup">
+                                    <img src="media/banner-1.jpg" alt="" width="1920" height="1279" />
+                                </div>
+                                <h2>High technology,<br />Quality products…</h2>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup">
+                                    <img src="media/banner-2.jpg" alt="" width="1920" height="2855" loading="lazy" />
+                                </div>
+                                <h2>Made to last,<br />Made with care…</h2>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup">
+                                    <img src="media/banner-3.jpg" alt="" width="1920" height="1280" loading="lazy" />
+                                </div>
+                                <h2>From our looms,<br />To your home…</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" data-pg-slider-prev aria-label="Previous slide"></button>
+                    <button type="button" data-pg-slider-next aria-label="Next slide"></button>
+                    <div data-pg-slider-dots></div>
+                    <button type="button" data-pg-slider-toggle aria-label="Pause the slides">
+                        <svg class="pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" fill="currentColor" /></svg>
+                        <svg class="play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" fill="currentColor" /></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2 · The backdrop -->
+            <section>
+                <p class="label">2 · Backdrop</p>
+                <h2>The pictures move behind; the name and the buttons stay</h2>
+                <p>
+                    <code>data-pg-slider="backdrop"</code>: one block of content —
+                    <code>data-pg-slider-content</code> — over every picture, and it sets the height. The pictures
+                    do not follow a finger or the mouse: what is on them is for pressing. A bar along the bottom
+                    shows where it is; <code>data-pg-slider-effect="fade"</code> fades one picture into the next.
+                </p>
+                <div class="switches">
+                    <div class="row">
+                        <span>From one to the next</span>
+                        <a data-key="effect" data-value="">slide</a>
+                        <a data-key="effect" data-value="fade">fade</a>
+                    </div>
+                </div>
+                <div class="salon" id="salon" data-pg-slider="backdrop" data-pg-slider-autoplay="4000" data-pg-slider-loop>
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup"><img src="media/banner-4.jpg" alt="" width="576" height="1024" /></div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup"><img src="media/banner-5.jpg" alt="" width="640" height="426" loading="lazy" /></div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup"><img src="media/banner-6.jpg" alt="" width="640" height="426" loading="lazy" /></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div data-pg-slider-content>
+                        <h2>Güzellik Salonu</h2>
+                        <div class="actions">
+                            <a href="tel:+905555555555">
+                                <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M497.39 361.8l-112-48a24 24 0 0 0-28 6.9l-49.6 60.6A370.66 370.66 0 0 1 130.6 204.11l60.6-49.6a23.94 23.94 0 0 0 6.9-28l-48-112A24.16 24.16 0 0 0 122.6.61l-104 24A24 24 0 0 0 0 48c0 256.5 207.9 464 464 464a24 24 0 0 0 23.4-18.6l24-104a24.29 24.29 0 0 0-14.01-27.6z" /></svg>
+                                Telephone: (0555) 555 55 55
+                            </a>
+                            <a href="https://wa.me/905555555555?text=Hello%2C%20I%20would%20like%20to%20make%20an%20appointment." target="_blank" rel="noopener">
+                                <svg viewBox="0 0 90 90" aria-hidden="true"><path fill-rule="evenodd" d="M76.735 13.079C68.315 4.649 57.117.005 45.187 0 20.605 0 .599 20.005.589 44.594c-.003 7.86 2.05 15.532 5.953 22.296L.215 90l23.642-6.202c6.514 3.553 13.848 5.426 21.312 5.428h.018c24.579 0 44.587-20.007 44.597-44.597.005-11.916-4.629-23.12-13.049-31.55zM27.076 46.217c-.557-.744-4.55-6.042-4.55-11.527s2.879-8.181 3.9-9.296c1.021-1.115 2.229-1.394 2.972-1.394s1.487.007 2.136.039c.684.035 1.603-.26 2.507 1.913.929 2.231 3.157 7.717 3.436 8.274.279.558.464 1.208.093 1.952-.371.743-.557 1.208-1.114 1.859-.557.651-1.17 1.453-1.672 1.952-.558.556-1.139 1.159-.489 2.274.65 1.116 2.886 4.765 6.199 7.72 4.256 3.797 7.847 4.973 8.961 5.531 1.114.558 1.764.465 2.414-.279.65-.744 2.786-3.254 3.529-4.369.743-1.115 1.486-.929 2.507-.558 1.022.372 6.5 3.068 7.614 3.625 1.114.558 1.857.837 2.136 1.302.279.465.279 2.696-.65 5.29-.929 2.603-5.381 4.979-7.522 5.298-1.92.287-4.349.407-7.019-.442-1.618-.513-3.694-1.199-6.353-2.347-11.168-4.82-18.468-16.075-19.026-16.819z" /></svg>
+                                WhatsApp, around the clock
+                            </a>
+                            <a href="https://www.google.com/maps/search/?api=1&amp;query=Empire+State+Building" target="_blank" rel="noopener">
+                                <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z" /></svg>
+                                Open in Google Maps
+                            </a>
+                        </div>
+                    </div>
+                    <div data-pg-slider-dots="progress"></div>
+                    <button type="button" data-pg-slider-toggle aria-label="Pause the pictures">
+                        <svg class="pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" fill="currentColor" /></svg>
+                        <svg class="play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" fill="currentColor" /></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3 · The side slider -->
+            <section>
+                <p class="label">3 · Side</p>
+                <h2>The words beside the pictures</h2>
+                <p>
+                    <code>data-pg-slider="side"</code>: the words in <code>data-pg-slider-content</code>, the
+                    controls in <code>data-pg-slider-controls</code>. On a phone the picture comes first, the
+                    arrows and dots over it; from 62rem on, the words sit at the left with the controls in a row
+                    under them — one set of controls, moved by CSS. <code>--pg-slider-accent</code> colours them
+                    there.
+                </p>
+                <div class="roses" data-pg-slider="side" data-pg-slider-autoplay="5000" data-pg-slider-loop>
+                    <div data-pg-slider-content>
+                        <h2>Our contribution to renewable energy, sustainable production and quality products</h2>
+                        <p>
+                            Grown under glass warmed by the sun, picked by hand and on the way the same day — every
+                            stem from our own greenhouses, every box made to be used again.
+                        </p>
+                    </div>
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup"><img src="media/side-1.jpg" alt="" width="800" height="533" /></div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup"><img src="media/side-2.jpg" alt="" width="800" height="533" loading="lazy" /></div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup"><img src="media/side-3.jpg" alt="" width="800" height="533" loading="lazy" /></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div data-pg-slider-controls>
+                        <button type="button" data-pg-slider-prev aria-label="Previous picture"></button>
+                        <div data-pg-slider-dots="bullets"></div>
+                        <button type="button" data-pg-slider-next aria-label="Next picture"></button>
+                        <button type="button" data-pg-slider-toggle aria-label="Pause the pictures">
+                            <svg class="pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" fill="currentColor" /></svg>
+                            <svg class="play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" fill="currentColor" /></svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4 · The columns -->
+            <section>
+                <p class="label">4 · Columns</p>
+                <h2>Columns flowing the other way from each other</h2>
+                <p>
+                    <code>data-pg-slider="columns"</code>: every <code>.swiper</code> in
+                    <code>data-pg-slider-columns</code> is a column. The first goes down with two whole pictures at
+                    its middle, the next up with one, and so on; one clock moves them together, one toggle holds them. They move only by themselves — a finger,
+                    the wheel and the arrow keys stay the page's, to scroll past them.
+                </p>
+                <div class="flow" data-pg-slider="columns" data-pg-slider-autoplay="1000" data-pg-slider-speed="1500" data-pg-slider-loop>
+                    <div data-pg-slider-content>
+                        <h2>More info</h2>
+                        <p>Every building in these pictures went up with our glass, our steel and our people — from the first drawing to the last pane.</p>
+                        <a class="more" href="#">Show more</a>
+                    </div>
+                    <div data-pg-slider-columns>
+                        <div class="swiper">
+                            <div class="swiper-wrapper">
+                                <div class="swiper-slide">
+                                    <div class="pg-imageGroup"><img src="media/column-1.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                </div>
+                                <div class="swiper-slide">
+                                    <div class="pg-imageGroup"><img src="media/column-2.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                </div>
+                                <div class="swiper-slide">
+                                    <div class="pg-imageGroup"><img src="media/column-3.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                </div>
+                                <div class="swiper-slide">
+                                    <div class="pg-imageGroup"><img src="media/column-4.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="swiper">
+                            <div class="swiper-wrapper">
+                                <div class="swiper-slide">
+                                    <div class="pg-imageGroup"><img src="media/column-5.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                </div>
+                                <div class="swiper-slide">
+                                    <div class="pg-imageGroup"><img src="media/column-6.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                </div>
+                                <div class="swiper-slide">
+                                    <div class="pg-imageGroup"><img src="media/column-7.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                </div>
+                                <div class="swiper-slide">
+                                    <div class="pg-imageGroup"><img src="media/column-8.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" data-pg-slider-toggle aria-label="Pause the pictures">
+                            <svg class="pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" fill="currentColor" /></svg>
+                            <svg class="play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" fill="currentColor" /></svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5 · The cards -->
+            <section>
+                <p class="label">5 · Cards</p>
+                <h2>A row of cards</h2>
+                <p>
+                    <code>data-pg-slider="cards"</code>: from 62rem on Swiper moves them, 5.5 across and more as the
+                    screen grows (<code>--pg-slider-cards</code>); a card wholly past the start is hidden so the row
+                    starts clean. Under 62rem Swiper is off: the row is the browser's own sideways scroll and the
+                    arrows go.
+                </p>
+                <div class="shelf" data-pg-slider="cards">
+                    <div class="head">
+                        <h2>Card items</h2>
+                        <div class="tools">
+                            <a href="#">See all</a>
+                            <div>
+                                <button type="button" data-pg-slider-prev aria-label="Previous cards"></button>
+                                <button type="button" data-pg-slider-next aria-label="Next cards"></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-1.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                <p>Card 1</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-2.jpg" alt="" width="1350" height="757" loading="lazy" /></div>
+                                <p>Card 2</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-3.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                <p>Card 3</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-4.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                <p>Card 4</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-5.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                <p>Card 5</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-6.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                <p>Card 6</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-7.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                <p>Card 7</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-8.jpg" alt="" width="1350" height="757" loading="lazy" /></div>
+                                <p>Card 8</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-9.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                <p>Card 9</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-10.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                <p>Card 10</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-11.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                <p>Card 11</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-12.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                <p>Card 12</p>
+                            </a>
+                        </div>
+                        <div class="swiper-slide">
+                            <a href="#">
+                                <div class="pg-imageGroup"><img src="media/card-13.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                <p>Card 13</p>
+                            </a>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6 · Cards that grow -->
+            <section>
+                <p class="label">6 · Cards that grow</p>
+                <h2>Rows of cards that grow under the mouse</h2>
+                <p>
+                    <code>data-pg-slider="cards"</code> with <code>data-pg-slider-grow</code>: whole 16 / 9 cards,
+                    4 · 5 · 6 across as the screen grows (the second row one fewer, by <code>--pg-slider-cards</code>);
+                    one grows under the mouse. The arrows are in the <code>.swiper</code>, so they sit over the row's
+                    ends and come with the mouse. Under 62rem, as the row above: the browser's own scroll.
+                </p>
+                <div class="arcade">
+                    <div class="apps" data-pg-slider="cards" data-pg-slider-grow>
+                        <div class="head">
+                            <h2>Applications</h2>
+                            <a href="#">See all</a>
+                        </div>
+                        <div class="swiper">
+                            <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-1.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                    <p>Application 1</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-2.jpg" alt="" width="1350" height="757" loading="lazy" /></div>
+                                    <p>Application 2</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-3.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                    <p>Application 3</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-4.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                    <p>Application 4</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-5.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                    <p>Application 5</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-6.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                    <p>Application 6</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-7.jpg" alt="" width="1350" height="758" loading="lazy" /></div>
+                                    <p>Application 7</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-8.jpg" alt="" width="1350" height="757" loading="lazy" /></div>
+                                    <p>Application 8</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-9.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                    <p>Application 9</p>
+                                </a>
+                            </div>
+                            </div>
+                            <button type="button" data-pg-slider-prev aria-label="Previous applications"></button>
+                            <button type="button" data-pg-slider-next aria-label="Next applications"></button>
+                        </div>
+                    </div>
+                    <div class="devices" data-pg-slider="cards" data-pg-slider-grow>
+                        <div class="head">
+                            <h2>Devices</h2>
+                            <a href="#">See all</a>
+                        </div>
+                        <div class="swiper">
+                            <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-10.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                    <p>Device 1</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-11.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                    <p>Device 2</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-12.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                    <p>Device 3</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-13.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                    <p>Device 4</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-14.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                    <p>Device 5</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-15.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                    <p>Device 6</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-16.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                    <p>Device 7</p>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="#">
+                                    <div class="pg-imageGroup"><img src="media/card-17.jpg" alt="" width="960" height="478" loading="lazy" /></div>
+                                    <p>Device 8</p>
+                                </a>
+                            </div>
+                            </div>
+                            <button type="button" data-pg-slider-prev aria-label="Previous devices"></button>
+                            <button type="button" data-pg-slider-next aria-label="Next devices"></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7 · The hero -->
+            <section>
+                <p class="label">7 · Hero</p>
+                <h2>Videos and words in step, a whole screen</h2>
+                <p>
+                    <code>data-pg-slider="hero"</code>: the pictures' <code>.swiper</code> fills the screen
+                    (<code>100svh</code>); the words are a second <code>.swiper</code> —
+                    <code>data-pg-slider-text</code> — that fades with them, what carries
+                    <code>data-swiper-parallax</code> drifting. A video plays from its start while its slide is in
+                    sight, and waits on its poster when held, off screen or with reduced motion; a picture slowly comes
+                    closer. <code>data-pg-slider-dots="rings"</code> draws the time to the next slide.
+                </p>
+                <div class="stage" data-pg-slider="hero" data-pg-slider-autoplay="10000" data-pg-slider-speed="1500" data-pg-slider-loop>
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <div class="pg-imageGroup"><video src="media/hero-1.mp4" poster="media/hero-1.jpg" width="1920" height="1080" muted playsinline loop preload="none"></video></div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="pg-imageGroup"><video src="media/hero-2.mp4" poster="media/hero-2.jpg" width="1920" height="1080" muted playsinline loop preload="none"></video></div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="pg-imageGroup"><img src="media/hero-5.jpg" alt="" width="1920" height="1191" loading="lazy" /></div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="pg-imageGroup"><video src="media/hero-3.mp4" poster="media/hero-3.jpg" width="1920" height="1080" muted playsinline loop preload="none"></video></div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="pg-imageGroup"><video src="media/hero-4.mp4" poster="media/hero-4.jpg" width="1920" height="1080" muted playsinline loop preload="none"></video></div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="pg-imageGroup"><img src="media/hero-6.jpg" alt="" width="1920" height="1024" loading="lazy" /></div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="swiper" data-pg-slider-text>
+                        <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <div data-swiper-parallax="-150%" data-swiper-parallax-scale=".9" data-swiper-parallax-opacity="0">
+                                <p class="kicker">Our sites</p>
+                                <h3>Built where the city meets the sea — glass, light and room to breathe.</h3>
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div data-swiper-parallax="-150%" data-swiper-parallax-scale=".9" data-swiper-parallax-opacity="0">
+                                <p class="kicker">Craft</p>
+                                <h3>Every façade drawn, cut and set by our own hands, from the first line to the last pane.</h3>
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div data-swiper-parallax="-150%" data-swiper-parallax-scale=".9" data-swiper-parallax-opacity="0">
+                                <p class="kicker">Tables</p>
+                                <h3>Warm wood and red cloth, rooms set for the long dinners.</h3>
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div data-swiper-parallax="-150%" data-swiper-parallax-scale=".9" data-swiper-parallax-opacity="0">
+                                <p class="kicker">Places</p>
+                                <h3>Courtyards that hold the shade, halls that hold the light.</h3>
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div data-swiper-parallax="-150%" data-swiper-parallax-scale=".9" data-swiper-parallax-opacity="0">
+                                <p class="kicker">Tomorrow</p>
+                                <h3>Homes and offices that use less and last longer.</h3>
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div data-swiper-parallax="-150%" data-swiper-parallax-scale=".9" data-swiper-parallax-opacity="0">
+                                <p class="kicker">Hands</p>
+                                <h3>Dough rested and flour in the air, every day before the doors open.</h3>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    <div data-pg-slider-dots="rings"></div>
+                    <button type="button" data-pg-slider-toggle aria-label="Pause the films">
+                        <svg class="pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" fill="currentColor" /></svg>
+                        <svg class="play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" fill="currentColor" /></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 8 · The gallery -->
+            <section>
+                <p class="label">8 · Gallery</p>
+                <h2>A product's pictures, filtered by colour</h2>
+                <p>
+                    <code>data-pg-slider="gallery"</code>: the big picture, and under it a second
+                    <code>.swiper</code> — <code>data-pg-slider-thumbs</code> — of small ones, pressed to show theirs.
+                    A round button, <code>data-pg-slider-filter="black"</code>, leaves only the slides with
+                    <code>data-pg-slider-tag="black"</code>; the dots count only those. A picture with
+                    <code>data-pg-slider-zoom</code> opens whole in a dialog, the page still under it.
+                </p>
+                <article class="product" data-pg-slider="gallery" data-pg-slider-close="Close">
+                    <div class="pictures">
+                        <div class="swiper">
+                            <div class="swiper-wrapper">
+                                <div class="swiper-slide" data-pg-slider-tag="black">
+                                    <a class="pg-imageGroup" href="media/product-1.jpg" data-pg-slider-zoom="Knee-highs, black"><img src="media/product-1.jpg" alt="Knee-highs, black, picture 1" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="tan">
+                                    <a class="pg-imageGroup" href="media/product-2.jpg" data-pg-slider-zoom="Knee-highs, tan"><img src="media/product-2.jpg" alt="Knee-highs, tan, picture 2" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="nude">
+                                    <a class="pg-imageGroup" href="media/product-3.jpg" data-pg-slider-zoom="Knee-highs, nude"><img src="media/product-3.jpg" alt="Knee-highs, nude, picture 3" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="tan">
+                                    <a class="pg-imageGroup" href="media/product-4.jpg" data-pg-slider-zoom="Knee-highs, tan"><img src="media/product-4.jpg" alt="Knee-highs, tan, picture 4" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="nude">
+                                    <a class="pg-imageGroup" href="media/product-5.jpg" data-pg-slider-zoom="Knee-highs, nude"><img src="media/product-5.jpg" alt="Knee-highs, nude, picture 5" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="black">
+                                    <a class="pg-imageGroup" href="media/product-6.jpg" data-pg-slider-zoom="Knee-highs, black"><img src="media/product-6.jpg" alt="Knee-highs, black, picture 6" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="nude">
+                                    <a class="pg-imageGroup" href="media/product-7.jpg" data-pg-slider-zoom="Knee-highs, nude"><img src="media/product-7.jpg" alt="Knee-highs, nude, picture 7" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                            </div>
+                            <button type="button" data-pg-slider-prev aria-label="Previous picture"></button>
+                            <button type="button" data-pg-slider-next aria-label="Next picture"></button>
+                            <div data-pg-slider-dots></div>
+                        </div>
+                        <div class="swiper" data-pg-slider-thumbs>
+                            <div class="swiper-wrapper">
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-1-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-2-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-3-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-4-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-5-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-6-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-7-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <h3>Sheer knee-highs</h3>
+                        <p>
+                            Fine and soft, with a band that stays where it is put — black, nude or tan, in packs of
+                            three. Pick a colour: only its pictures stay, small and large.
+                        </p>
+                        <div class="swatches" role="group" aria-label="Colour">
+                            <button type="button" data-pg-slider-filter="" aria-pressed="true" aria-label="All colours"><span class="pg-imageGroup"><img src="media/swatch-all.jpg" alt="" width="160" height="107" loading="lazy" /></span></button>
+                            <button type="button" data-pg-slider-filter="black" aria-pressed="false" aria-label="Black"><span style="--swatch: #161616"></span></button>
+                            <button type="button" data-pg-slider-filter="nude" aria-pressed="false" aria-label="Nude"><span style="--swatch: #e9c6a8"></span></button>
+                            <button type="button" data-pg-slider-filter="tan" aria-pressed="false" aria-label="Tan"><span style="--swatch: #b6845d"></span></button>
+                        </div>
+                    </div>
+                </article>
+            </section>
+        </main>
+
+        <script type="module">
+            import { initSlider, SWIPER_VERSION } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.0.0/dist/index.js";
+
+            const query = new URLSearchParams(location.search);
+
+            // The switches, written on the markup before the sliders start.
+            const banner = document.getElementById("banner");
+            const dots = banner.querySelector("[data-pg-slider-dots]");
+            dots.setAttribute("data-pg-slider-dots", query.get("dots") || "dynamic");
+            if (query.get("autoplay") === "off") banner.removeAttribute("data-pg-slider-autoplay");
+            if (query.get("loop") === "off") banner.removeAttribute("data-pg-slider-loop");
+            if (query.get("effect") === "fade") document.getElementById("salon").setAttribute("data-pg-slider-effect", "fade");
+
+            // ?lenis: the page's scroll is Lenis's.
+            if (query.has("lenis")) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                new Lenis({ autoRaf: true });
+            }
+
+            initSlider();
+
+            document.getElementById("swiper-version").textContent = `Swiper ${SWIPER_VERSION}`;
+
+            // A switch's link: this page's other choices kept, its own set.
+            const link = (key, value) => {
+                const next = new URLSearchParams([...query].filter(([k]) => k !== key));
+                if (value !== null) next.append(key, value);
+                const text = next.toString().replace(/=(&|$)/g, "$1");
+                return text ? `?${text}` : "?";
+            };
+            document.querySelectorAll("[data-key]").forEach((a) => {
+                const { key, value } = a.dataset;
+                a.href = link(key, value || null);
+                const now = query.get(key) || "";
+                if (now === value) a.setAttribute("aria-current", "true");
+            });
+            document.getElementById("lenis-off").href = link("lenis", null);
+            document.getElementById("lenis-on").href = link("lenis", "");
+            document.getElementById(query.has("lenis") ? "lenis-on" : "lenis-off").setAttribute("aria-current", "true");
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser — an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>
