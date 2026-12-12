@@ -131,7 +131,7 @@ export { Swiper };
 /** The Swiper inside — the one this release was tested with. */
 export const SWIPER_VERSION = "14.5.0";
 /** This package's version: kept in step with package.json. */
-export const VERSION = "1.1.0";
+export const VERSION = "1.2.1";
 const ROOT = "data-pg-slider";
 const AUTOPLAY = "data-pg-slider-autoplay";
 const LOOP = "data-pg-slider-loop";
