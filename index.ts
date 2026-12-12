@@ -154,6 +154,9 @@ const TEXT = "data-pg-slider-text";
 /* gallery: the small pictures, the buttons that leave one kind, the kinds
    on a slide, and the link that opens a picture whole. */
 const THUMBS = "data-pg-slider-thumbs";
+/* gallery: where the small pictures are — "side", a column beside the big
+   one — written from --pg-slider-thumbs-at, a screen's choice. */
+const AT = "data-pg-slider-thumbs-at";
 const FILTER = "data-pg-slider-filter";
 /* go (default): a button goes to its kind's nearest slide · only: it
    leaves only its kind's slides. */
@@ -427,6 +430,10 @@ function thumbOptions(container: HTMLElement, few: boolean): SwiperOptions {
         spaceBetween: space(container),
         speed: reduced() ? 0 : 300,
         watchSlidesProgress: true,
+        // The wheel along the row's way only: a column beside the big
+        // picture scrolls with it, a row leaves it to the page; at an end,
+        // the page's again.
+        mousewheel: { enabled: true, forceToAxis: true, releaseOnEdges: true },
         keyboard: { enabled: false },
         a11y: { enabled: false },
         autoplay: false,
@@ -511,10 +518,28 @@ function add(root: HTMLElement, sights: IntersectionObserver | null): void {
     const pictures = gallery || variants ? slidesOf(containers[0]) : [];
     const smalls = slidesOf(thumbsEl);
     let thumbs: Swiper | undefined;
+    let watch: ResizeObserver | undefined;
     if (thumbsEl) {
         // The dots and the arrows say the same to a screen reader and a key.
         thumbsEl.setAttribute("aria-hidden", "true");
-        thumbs = new Swiper(thumbsEl, thumbOptions(thumbsEl, banner));
+        // gallery: a row under the big picture, or a column beside it — as
+        // CSS says for this screen; asked again when the screen changes.
+        const atSide = (): boolean =>
+            gallery && getComputedStyle(root).getPropertyValue("--pg-slider-thumbs-at").trim() === "side";
+        let side = atSide();
+        if (side) root.setAttribute(AT, "side");
+        thumbs = new Swiper(thumbsEl, { ...thumbOptions(thumbsEl, banner), direction: side ? "vertical" : "horizontal" });
+        if (gallery) {
+            watch = new ResizeObserver(() => {
+                const now = atSide();
+                if (now === side || !thumbs || thumbs.destroyed) return;
+                side = now;
+                if (side) root.setAttribute(AT, "side");
+                else root.removeAttribute(AT);
+                thumbs.changeDirection(side ? "vertical" : "horizontal");
+            });
+            watch.observe(root);
+        }
         thumbs.on("beforeResize", () => {
             thumbs!.params.spaceBetween = space(thumbsEl);
         });
@@ -577,6 +602,8 @@ function add(root: HTMLElement, sights: IntersectionObserver | null): void {
             () => drawn.forEach((el) => el.remove()),
             () => copies.forEach((el) => el.remove()),
             () => thumbsEl?.removeAttribute("aria-hidden"),
+            () => watch?.disconnect(),
+            () => root.removeAttribute(AT),
         ],
     };
     sliders.set(root, s);

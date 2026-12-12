@@ -407,8 +407,22 @@ export type Colour = { value: string; label: string; swatch: string } | { value:
  * the gallery its key (below), and keep what the page does with a colour
  * — a size list, a price — in the site's own state from the button's
  * onClick.
+ *
+ * 9 · Gallery, small pictures at the side — the same component, another
+ * class: from 64rem the small pictures are a column beside the big one,
+ * as tall as it, with round arrows on it and no dots; on a phone a row
+ * under it still. A screen's choice, so the stylesheet's:
+ *
+ *   .listing { --pg-slider-ratio: 4 / 5; }
+ *   .listing .pictures { min-width: 0; }
+ *   @media (min-width: 64rem) {
+ *       .listing { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2.5rem; --pg-slider-thumbs-at: side; }
+ *   }
+ *
+ *   <Gallery className="listing" shots={…} colours={…}>…</Gallery>
  */
 export function Gallery({
+    className = "product",
     shots,
     colours,
     mode = "go",
@@ -416,6 +430,7 @@ export function Gallery({
     onColour,
     children,
 }: {
+    className?: string;
     shots: Shot[];
     colours: Colour[];
     mode?: "go" | "only";
@@ -426,7 +441,7 @@ export function Gallery({
     return (
         <article
             key={keyOf(shots.map((s) => s.large.src), colours.map((c) => c.value), mode)}
-            className="product"
+            className={className}
             data-pg-slider="gallery"
             data-pg-slider-filter-mode={mode === "only" ? "only" : undefined}
             data-pg-slider-close={close}
@@ -493,7 +508,7 @@ export type Crop = { srcSet: string; width: number; height: number };
 export type Showcase = { phone: Crop & { src: string }; wide: Crop; thumb: Picture; alt?: string };
 
 /*
- * 9 · Banner with small pictures — a <picture> a slide, round small
+ * 10 · Banner with small pictures — a <picture> a slide, round small
  * pictures under it from 64rem on: the mouse passing over one shows its
  * slide, a bar marks the one in sight, the dots step aside; on a phone the
  * dots. The arrows and dots go in the big .swiper, so they sit on the
@@ -560,7 +575,7 @@ export function ShowcaseBanner({ shots, autoplay = 5000, contain }: Contain & { 
 export type ColourOf = { tag: string; label: string; code: string; price: string; href: string; photos: Picture[]; small: Picture };
 
 /*
- * 10 · Product cards with colours — every colour's photos in one .swiper,
+ * 11 · Product cards with colours — every colour's photos in one .swiper,
  * each slide tagged with its colour; under it the colours, a button each.
  * The one pressed leaves only its photos, and the code and price tagged
  * with it show. The mouse moving across the photos goes through them; the
@@ -631,7 +646,7 @@ export type Size = { label: string; href: string; soldOut?: boolean };
 export type Outfit = { tag: string; label: string; swatch: string; href: string; photos: Picture[]; sizes: Size[] };
 
 /*
- * 11 · Product cards with colours and sizes — the same variants card, the
+ * 12 · Product cards with colours and sizes — the same variants card, the
  * colours as dots: a span with --pg-slider-colour in each button. Each colour has its
  * sizes, tagged with the colour like its photos: links to the product, a
  * size sold out aria-disabled, faded and crossed. With a mouse they come

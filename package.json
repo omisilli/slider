@@ -1,6 +1,6 @@
 {
     "name": "@plusguard/slider",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Ready-made sliders on Swiper, from HTML attributes: a full-screen banner, a side slider, columns that flow in opposite directions, card rows, video and text in step, a product gallery that filters by colour, product cards with their colours and sizes; full width with the inside contained. With or without Lenis; pauses for reduced motion, works from the keyboard. Swiper 14.5.0 comes inside — tested and kept current, no CDN.",
     "type": "module",
     "main": "./dist/index.js",

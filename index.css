@@ -45,6 +45,11 @@
  *                          pictures' shape is --pg-slider-ratio (2 / 3), the
  *                          rings and the dot in sight --pg-slider-accent
  *                          (#de0404)
+ *   --pg-slider-thumbs-at  gallery: where the small pictures are — under
+ *                          (default), a row under the big one; side, a
+ *                          column at its left, as tall as it, with round
+ *                          arrows on it and no dots. A screen's choice: in
+ *                          a media query, side from 64rem say
  *   --pg-slider-swatch     variants: a colour's width (2.75rem); the photos'
  *                          shape is --pg-slider-ratio (4 / 5), the bars and
  *                          the pressed colour --pg-slider-accent
@@ -1136,6 +1141,73 @@
 }
 [data-pg-slider="gallery"] [data-pg-slider-thumbs] .swiper-slide-thumb-active {
     border-color: var(--pg-slider-accent, #de0404);
+}
+
+/* The small pictures at the side (--pg-slider-thumbs-at: side): a column at
+   the big picture's left, --pg-slider-thumb wide (5rem there), as tall as
+   the big one and moving up and down in it; round arrows on the big
+   picture, no dots. */
+[data-pg-slider="gallery"][data-pg-slider-thumbs-at="side"]:has(> .swiper[data-pg-slider-thumbs]),
+[data-pg-slider="gallery"][data-pg-slider-thumbs-at="side"] :has(> .swiper[data-pg-slider-thumbs]) {
+    display: grid;
+    grid-template-columns: var(--pg-slider-thumb, 5rem) minmax(0, 1fr);
+    gap: var(--pg-slider-thumbs-gap, 1rem);
+    align-items: stretch;
+}
+[data-pg-slider="gallery"][data-pg-slider-thumbs-at="side"] .swiper[data-pg-slider-thumbs] {
+    --pg-slider-space: 10px;
+    grid-row: 1;
+    grid-column: 1;
+    /* As tall as the big picture: its own height counts for nothing. */
+    contain: size;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+}
+/* Swiper's own margin-inline: auto would size it to what it holds — and
+   Swiper sizes the slides to it, so they would grow together: the
+   column's width, set. */
+[data-pg-slider="gallery"][data-pg-slider-thumbs-at="side"] .swiper:not([data-pg-slider-thumbs]) {
+    grid-row: 1;
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+[data-pg-slider="gallery"][data-pg-slider-thumbs-at="side"] [data-pg-slider-thumbs] .swiper-slide {
+    width: 100%;
+    /* Swiper's own is the column's whole height. */
+    height: auto;
+}
+[data-pg-slider="gallery"][data-pg-slider-thumbs-at="side"] [data-pg-slider-dots] {
+    display: none;
+}
+[data-pg-slider="gallery"][data-pg-slider-thumbs-at="side"] :is([data-pg-slider-prev], [data-pg-slider-next]) {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--pg-slider-ground, #fff);
+    color: var(--pg-slider-step-colour, #000);
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.22);
+    filter: none;
+}
+[data-pg-slider="gallery"][data-pg-slider-thumbs-at="side"] [data-pg-slider-prev] {
+    left: 1rem;
+}
+[data-pg-slider="gallery"][data-pg-slider-thumbs-at="side"] [data-pg-slider-next] {
+    right: 1rem;
+}
+[data-pg-slider="gallery"][data-pg-slider-thumbs-at="side"] [data-pg-slider-arrow] {
+    height: 1rem;
+}
+[data-pg-slider="gallery"][data-pg-slider-thumbs-at="side"] :is([data-pg-slider-prev], [data-pg-slider-next]).swiper-button-disabled {
+    opacity: 0;
+    pointer-events: none;
 }
 
 /* The buttons that leave one kind: a ring round whatever is in them — a

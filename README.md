@@ -40,9 +40,9 @@ From this package's own address, pinned to a release — an npm release
 never changes, so the page and the code always match:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.1.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.2.0/index.css" />
 <script type="module">
-    import { initSlider } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.1.0/dist/index.js";
+    import { initSlider } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.2.0/dist/index.js";
     initSlider();
 </script>
 ```
@@ -401,6 +401,33 @@ Below 64rem the arrows sit on the picture and the dots are white; from
 64rem the small pictures do the arrows' work and the dots sit on a pill.
 A gallery is never round: `data-pg-slider-loop` is left out.
 
+#### The small pictures at the side
+
+The same markup, the small pictures in a column at the big one's left —
+as tall as it, moving up and down with it (the wheel scrolls them), round
+arrows on the big picture and no dots. Where they go is a screen's
+choice, so it is CSS's: `--pg-slider-thumbs-at: side` (default `under`).
+The package reads it, again as the screen changes, and writes
+`data-pg-slider-thumbs-at="side"` on the root for its own CSS. Here from
+64rem; on a phone they stay a row under the picture:
+
+```css
+.listing {
+    --pg-slider-ratio: 4 / 5;
+}
+@media (min-width: 64rem) {
+    .listing {
+        --pg-slider-thumbs-at: side;
+        --pg-slider-thumb: 5rem; /* the column's width */
+    }
+}
+```
+
+The two `.swiper`s share a parent, which becomes a grid: the column, then
+the big picture. Put in a grid or a flex row of the page's own, that
+parent wants `min-width: 0` — Swiper's slides are as wide as their
+`.swiper`, and an item left to its content would grow with them.
+
 ### variants
 
 A product card, its colours under it — a shop's list, many cards on a
@@ -598,6 +625,7 @@ number ("Go to slide {{index}}").
 | `data-pg-slider-out` | a slide | cards: written on one wholly past the start, hidden |
 | `data-pg-slider-text` | a `.swiper` | hero: the words, moving with the pictures |
 | `data-pg-slider-thumbs` | a `.swiper` | banner, gallery: the small pictures, a slide for each big one |
+| `data-pg-slider-thumbs-at` | the root | gallery: `side` — written from `--pg-slider-thumbs-at`, for the package's CSS |
 | `data-pg-slider-filter` | a button | gallery: goes to the nearest slide of its kind · `""` the first · variants: a colour, leaving only its slides |
 | `data-pg-slider-swatches` | a `.swiper` | variants: the row of colour buttons |
 | `data-pg-slider-more` | the colours' `.swiper` | variants: how many colours show at first; a "+N" shows the rest, a line down |
@@ -618,7 +646,9 @@ Screen widths are Tailwind's — `sm` 40rem, `md` 48rem, `lg` 64rem, `xl`
 | Variable | Default | |
 | --- | --- | --- |
 | `--pg-slider-ratio` | `16 / 9` · cards `1` · gallery `2 / 3` · variants `4 / 5` | banner: the slide's shape on a phone, and from 64rem with `--pg-slider-height: auto` · side, cards, gallery, variants: always |
-| `--pg-slider-thumb` | banner `4.0625rem` · gallery `6.25rem` | banner, gallery: a small picture's width |
+| `--pg-slider-thumb` | banner `4.0625rem` · gallery `6.25rem` · at the side `5rem` | banner, gallery: a small picture's width |
+| `--pg-slider-thumbs-at` | `under` | gallery: `side` — the small pictures a column at the big one's left; a screen's choice |
+| `--pg-slider-thumbs-gap` | `1rem` | gallery, at the side: between the column and the big picture |
 | `--pg-slider-swatch` | `2.75rem` | variants: a colour's width |
 | `--pg-slider-colour` | `currentColor` | variants: a colour dot's colour, on the span in its button |
 | `--pg-slider-panel` | `rgb(255 255 255 / 0.95)` | variants: the ground of the sizes over the photos |

@@ -27,6 +27,8 @@ export declare class Swiper {
     slideTo(index: number, speed?: number): boolean;
     slideToLoop(index: number, speed?: number): Swiper;
     update(): void;
+    /* gallery: its small pictures from a row to a column, and back. */
+    changeDirection(direction?: "horizontal" | "vertical", needUpdate?: boolean): Swiper;
     /* Manipulation: the gallery's filter takes slides out and puts them back. */
     appendSlide(slides: HTMLElement | HTMLElement[]): void;
     removeAllSlides(): void;

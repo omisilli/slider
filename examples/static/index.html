@@ -8,7 +8,7 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>slider — example</title>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.1.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.2.0/index.css" />
         <style>
             :root {
                 --bg: #f6f6f4;
@@ -526,7 +526,70 @@
                 color: var(--bg);
                 background: var(--fg);
             }
-            /* 9 · The banner with small pictures: no veil, white half
+            /* 9 · The gallery's other form: the small pictures in a column
+               at the big one's left from 64rem — a screen's choice, so CSS's
+               --pg-slider-thumbs-at — a row under it on a phone. */
+            .listing {
+                display: grid;
+                gap: 1.5rem;
+                --pg-slider-ratio: 4 / 5;
+                --pg-slider-accent: var(--fg);
+            }
+            /* A grid's item is as wide as what it holds unless told: the
+               sliders in it are as wide as it. */
+            .listing .pictures {
+                min-width: 0;
+            }
+            .listing .swiper:not([data-pg-slider-thumbs]) {
+                border-radius: 0.75rem;
+            }
+            .listing [data-pg-slider-thumbs] .swiper-slide {
+                border-radius: 0.5rem;
+            }
+            .listing .facts {
+                display: grid;
+                align-content: start;
+                gap: 1rem;
+                min-width: 0;
+            }
+            .listing h3 {
+                font-size: 1.5rem;
+                font-weight: 600;
+                line-height: 1.25;
+            }
+            .listing .price {
+                font-size: 1.5rem;
+                font-weight: 700;
+            }
+            .listing .facts p {
+                color: var(--muted);
+            }
+            .listing .swatches {
+                display: flex;
+                gap: 0.3125rem;
+            }
+            .listing .swatches span:not(.pg-imageGroup) {
+                display: block;
+                background: var(--swatch);
+            }
+            .listing .buy {
+                padding: 0.9rem 1.5rem;
+                border: 0;
+                border-radius: 999px;
+                font: inherit;
+                font-weight: 600;
+                color: var(--bg);
+                background: var(--fg);
+                cursor: pointer;
+            }
+            @media (min-width: 64rem) {
+                .listing {
+                    grid-template-columns: minmax(0, 1fr) 20rem;
+                    gap: 2.5rem;
+                    --pg-slider-thumbs-at: side;
+                }
+            }
+            /* 10 · The banner with small pictures: no veil, white half
                rounds for arrows at the picture's edges, dashes for dots. */
             .nursery[data-pg-slider] {
                 --pg-slider-shade: transparent;
@@ -580,7 +643,7 @@
             .nursery[data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next]):active {
                 background: #ddd;
             }
-            /* 10 · Product cards: two across on a phone, three from 64rem;
+            /* 11 · Product cards: two across on a phone, three from 64rem;
                the photos on white, as a shop shows them. */
             .watches {
                 display: grid;
@@ -628,7 +691,7 @@
                     text-decoration: underline;
                 }
             }
-            /* 11 · Cards with sizes: two across on a phone, three from 64rem;
+            /* 12 · Cards with sizes: two across on a phone, three from 64rem;
                dots for colours. */
             .outfits {
                 display: grid;
@@ -1398,9 +1461,76 @@
                 </article>
             </section>
 
-            <!-- 9 · The banner with small pictures -->
+            <!-- 9 · The gallery, its small pictures at the side -->
             <section>
-                <p class="label">9 · Banner with small pictures</p>
+                <p class="label">9 · Gallery, small pictures at the side</p>
+                <h2>The same gallery, its small pictures in a column beside the big one</h2>
+                <p>
+                    One CSS variable moves them: <code>--pg-slider-thumbs-at: side</code> — here from 64rem, so on a phone
+                    they stay a row under the picture, as in 8. Beside it they are a column as tall as the big picture,
+                    moving up and down with it — the wheel scrolls them; round arrows sit on the picture and the dots go.
+                    The colours, the dialog and the rest are the gallery's own.
+                </p>
+                <article class="listing" id="listing" data-pg-slider="gallery" data-pg-slider-close="Close">
+                    <div class="pictures">
+                        <div class="swiper">
+                            <div class="swiper-wrapper">
+                                <div class="swiper-slide" data-pg-slider-tag="black">
+                                    <a class="pg-imageGroup" href="media/product-1.jpg" data-pg-slider-zoom="Knee-highs, black"><img src="media/product-1.jpg" alt="Knee-highs, black, picture 1" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="tan">
+                                    <a class="pg-imageGroup" href="media/product-2.jpg" data-pg-slider-zoom="Knee-highs, tan"><img src="media/product-2.jpg" alt="Knee-highs, tan, picture 2" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="nude">
+                                    <a class="pg-imageGroup" href="media/product-3.jpg" data-pg-slider-zoom="Knee-highs, nude"><img src="media/product-3.jpg" alt="Knee-highs, nude, picture 3" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="tan">
+                                    <a class="pg-imageGroup" href="media/product-4.jpg" data-pg-slider-zoom="Knee-highs, tan"><img src="media/product-4.jpg" alt="Knee-highs, tan, picture 4" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="nude">
+                                    <a class="pg-imageGroup" href="media/product-5.jpg" data-pg-slider-zoom="Knee-highs, nude"><img src="media/product-5.jpg" alt="Knee-highs, nude, picture 5" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="black">
+                                    <a class="pg-imageGroup" href="media/product-6.jpg" data-pg-slider-zoom="Knee-highs, black"><img src="media/product-6.jpg" alt="Knee-highs, black, picture 6" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                                <div class="swiper-slide" data-pg-slider-tag="nude">
+                                    <a class="pg-imageGroup" href="media/product-7.jpg" data-pg-slider-zoom="Knee-highs, nude"><img src="media/product-7.jpg" alt="Knee-highs, nude, picture 7" width="1200" height="1800" loading="lazy" /></a>
+                                </div>
+                            </div>
+                            <button type="button" data-pg-slider-prev aria-label="Previous picture"></button>
+                            <button type="button" data-pg-slider-next aria-label="Next picture"></button>
+                            <div data-pg-slider-dots></div>
+                        </div>
+                        <div class="swiper" data-pg-slider-thumbs>
+                            <div class="swiper-wrapper">
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-1-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-2-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-3-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-4-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-5-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-6-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                                <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/product-7-small.jpg" alt="" width="200" height="300" loading="lazy" /></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <h3>Sheer knee-highs</h3>
+                        <p class="price">£12.00</p>
+                        <p>Fine and soft, with a band that stays where it is put — black, nude or tan, in packs of three.</p>
+                        <div class="swatches" role="group" aria-label="Colour">
+                            <button type="button" data-pg-slider-filter="" aria-pressed="true" aria-label="All colours"><span class="pg-imageGroup"><img src="media/swatch-all.jpg" alt="" width="160" height="107" loading="lazy" /></span></button>
+                            <button type="button" data-pg-slider-filter="black" aria-pressed="false" aria-label="Black"><span style="--swatch: #161616"></span></button>
+                            <button type="button" data-pg-slider-filter="nude" aria-pressed="false" aria-label="Nude"><span style="--swatch: #e9c6a8"></span></button>
+                            <button type="button" data-pg-slider-filter="tan" aria-pressed="false" aria-label="Tan"><span style="--swatch: #b6845d"></span></button>
+                        </div>
+                        <button type="button" class="buy">Add to basket</button>
+                    </div>
+                </article>
+            </section>
+
+            <!-- 10 · The banner with small pictures -->
+            <section>
+                <p class="label">10 · Banner with small pictures</p>
                 <h2>A picture for each screen, the small ones under it</h2>
                 <p>
                     A <code>data-pg-slider="banner"</code> with a second <code>.swiper</code> —
@@ -1469,9 +1599,9 @@
                 </div>
             </section>
 
-            <!-- 10 · Product cards with colours -->
+            <!-- 11 · Product cards with colours -->
             <section>
-                <p class="label">10 · Product cards with colours</p>
+                <p class="label">11 · Product cards with colours</p>
                 <h2>A watch, its colours under it</h2>
                 <p>
                     <code>data-pg-slider="variants"</code>: the photos of every colour in one <code>.swiper</code>,
@@ -1768,9 +1898,9 @@
                 </div>
             </section>
 
-            <!-- 11 · Product cards with colours and sizes -->
+            <!-- 12 · Product cards with colours and sizes -->
             <section>
-                <p class="label">11 · Product cards with colours and sizes</p>
+                <p class="label">12 · Product cards with colours and sizes</p>
                 <h2>A colour, then a size</h2>
                 <p>
                     The same <code>data-pg-slider="variants"</code>, the colours as dots: a
@@ -2103,7 +2233,7 @@
         </main>
 
         <script type="module">
-            import { initSlider, SWIPER_VERSION } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.1.0/dist/index.js";
+            import { initSlider, SWIPER_VERSION } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.2.0/dist/index.js";
 
             const query = new URLSearchParams(location.search);
 
