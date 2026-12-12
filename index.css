@@ -3,40 +3,69 @@
  * package (vendor/swiper), then each slider type's: where the parts sit.
  * Colours, fonts and the slides' own look belong to the site.
  *
+ * Screen widths are Tailwind's: sm 40rem, md 48rem, lg 64rem, xl 80rem,
+ * 2xl 96rem — mobile first, min-width.
+ *
  * Set on the root or above, per screen size with media queries:
- *   --pg-slider-ratio      banner: the slide's shape on a phone (16 / 9);
- *                          side: always
- *   --pg-slider-height     banner: its height from 62rem on (default 500px;
- *                          100svh for a whole screen) · columns: theirs
- *                          (465px; 555px from 62rem)
+ *   --pg-slider-ratio      banner: the slide's shape on a phone (16 / 9),
+ *                          and from 64rem on too with --pg-slider-height:
+ *                          auto; side: always
+ *   --pg-slider-height     banner: its height from 64rem on (default 500px;
+ *                          100svh for a whole screen; auto: by the ratio) ·
+ *                          columns: theirs
+ *                          (465px; 555px from 64rem)
  *   --pg-slider-min        backdrop: the least height (default 0: the
  *                          content's own)
- *   --pg-slider-accent     side, from 62rem: the controls beside the
+ *   --pg-slider-accent     side, from 64rem: the controls beside the
  *                          pictures, on the page (currentColor)
- *   --pg-slider-cards      cards, from 62rem: how many across (5.5; 6.5
- *                          from 75rem, 7.5 from 87.5rem, 8 from 120rem)
- *   --pg-slider-card       cards, under 62rem: one card's width (60vw;
+ *   --pg-slider-cards      cards, from 64rem: how many across (5.5; 6.5
+ *                          from 80rem, 8 from 96rem)
+ *   --pg-slider-card       cards, under 64rem: one card's width (60vw;
  *                          37vw, 25vw, 20vw as the screen grows)
  *   --pg-slider-edge       cards: the room at the row's ends (15px; 28px)
  *   --pg-slider-shade-hover cards: the veil under the mouse
  *   (cards with data-pg-slider-grow: 16 / 9, 4 · 5 · 6 across, 23px
- *   between; under 62rem 75vw · 60vw · 40vw wide, 10px between)
+ *   between; under 64rem 75vw · 60vw · 40vw wide, 10px between)
  *   --pg-slider-line       columns: the line above and below them
  *                          (rgb(128 128 128 / 0.3); transparent: none)
  *   --pg-slider-tile       columns: a picture's height on a phone, its
- *                          side from 62rem on (13.125rem)
+ *                          side from 64rem on (13.125rem)
  *   --pg-slider-column-gap columns: between the columns (1rem; 2.8rem)
  *   --pg-slider-space      on a .swiper: the room between its slides, in
- *                          px (columns: 15px; 45px from 62rem)
+ *                          px (columns: 15px; 45px from 64rem)
  *   --pg-slider-shade      a veil over the picture, so the line on it reads
  *                          (default rgb(0 0 0 / 0.25); transparent: none)
  *   --pg-slider-control    the arrows', dots' and toggle's colour (#fff)
  *   --pg-slider-inset      how far they sit from the edges (1rem; 1.75rem
- *                          from 62rem on)
- *   --pg-slider-thumb      gallery: a small picture's width (6.25rem); the
+ *                          from 64rem on)
+ *   --pg-slider-thumb      banner: a small round picture's width
+ *                          (4.0625rem), the bar under the one in sight
+ *                          --pg-slider-accent (currentColor) ·
+ *                          gallery: a small picture's width (6.25rem); the
  *                          pictures' shape is --pg-slider-ratio (2 / 3), the
  *                          rings and the dot in sight --pg-slider-accent
  *                          (#de0404)
+ *   --pg-slider-swatch     variants: a colour's width (2.75rem); the photos'
+ *                          shape is --pg-slider-ratio (4 / 5), the bars and
+ *                          the pressed colour --pg-slider-accent
+ *                          (currentColor)
+ *   --pg-slider-colour     variants: a colour dot's colour, on the span in
+ *                          its button (currentColor)
+ *   --pg-slider-ground     variants: the ground of the colours' row's
+ *                          arrows (#fff), --pg-slider-step-colour their
+ *                          chevron (#000), --pg-slider-step-shadow their
+ *                          shadow (rgb(0 0 0 / 0.22)); as wide as a colour
+ *   --pg-slider-panel      variants: the ground of the sizes over the
+ *                          photos (rgb(255 255 255 / 0.95))
+ *   --pg-slider-contain    with data-pg-slider-contain: the widest the
+ *                          inside gets (120rem — 1920px); the pictures go on
+ *                          to the edges. --pg-slider-side is what that
+ *                          leaves at each side: a page's own parts in the
+ *                          root — a row's title — line up with it
+ *   --pg-slider-viewer-shade gallery: the dialog's ground — light enough
+ *                          that the gallery moving behind shows (default
+ *                          rgb(30 30 30 / 0.87)). The dialog is on <body>:
+ *                          set it on :root
  */
 @import "./vendor/swiper/swiper.css";
 
@@ -54,10 +83,21 @@
     --swiper-pagination-bullet-inactive-opacity: 0.5;
     --pg-slider-gap: var(--pg-slider-inset, 1rem);
 }
-@media (min-width: 62rem) {
+@media (min-width: 64rem) {
     [data-pg-slider] {
         --pg-slider-gap: var(--pg-slider-inset, 1.75rem);
     }
+}
+
+/* data-pg-slider-contain — on the root, or on a band round a few: across
+   the whole width, the pictures to the edges, but what sits on them —
+   the words, the arrows, the dots, a row of cards — stays in a middle
+   --pg-slider-contain wide (120rem). Below that nothing moves; above it
+   --pg-slider-side is the room at each side, measured on the box itself
+   (a container), so it holds wherever it is used inside. */
+[data-pg-slider-contain] {
+    container-type: inline-size;
+    --pg-slider-side: max(0px, (100cqw - var(--pg-slider-contain, 120rem)) / 2);
 }
 
 /* The toggle is shown only while the slider can move by itself: the
@@ -81,13 +121,15 @@
     position: relative;
     overflow: clip;
 }
-@media (min-width: 62rem) {
+/* From 64rem a height; --pg-slider-height: auto keeps --pg-slider-ratio
+   — a <picture> whose wide picture has another shape. */
+@media (min-width: 64rem) {
     [data-pg-slider="banner"] .swiper-slide > .pg-imageGroup {
-        aspect-ratio: auto;
         height: var(--pg-slider-height, 500px);
     }
 }
-[data-pg-slider="banner"] .swiper-slide > .pg-imageGroup > :is(img, video, picture) {
+[data-pg-slider="banner"] .swiper-slide > .pg-imageGroup > :is(img, video, picture),
+[data-pg-slider] .pg-imageGroup > picture > img {
     display: block;
     width: 100%;
     height: 100%;
@@ -105,8 +147,58 @@
     grid-area: 1 / 1;
     position: relative;
     z-index: 1;
-    max-width: calc(100% - 2 * var(--pg-slider-gap) - 6rem);
+    max-width: calc(100% - 2 * var(--pg-slider-gap) - 6rem - 2 * var(--pg-slider-side, 0px));
     text-align: center;
+}
+
+/* banner with small pictures: on a phone the dots; from 64rem a row of
+   round small pictures under it — --pg-slider-thumb wide (4.0625rem) —
+   a bar under the one in sight (--pg-slider-accent), and no dots. */
+[data-pg-slider="banner"] .swiper[data-pg-slider-thumbs] {
+    display: none;
+}
+[data-pg-slider="banner"] [data-pg-slider-thumbs] .swiper-slide {
+    width: var(--pg-slider-thumb, 4.0625rem);
+    cursor: pointer;
+}
+[data-pg-slider="banner"] [data-pg-slider-thumbs] .swiper-slide > .pg-imageGroup {
+    height: auto;
+    aspect-ratio: 1;
+    border: 1px solid rgb(128 128 128 / 0.3);
+    border-radius: 50%;
+}
+[data-pg-slider="banner"] [data-pg-slider-thumbs] .swiper-slide > .pg-imageGroup::after {
+    content: none;
+}
+[data-pg-slider="banner"] [data-pg-slider-thumbs] .swiper-slide::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -0.9375rem;
+    left: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--pg-slider-accent, currentColor);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+[data-pg-slider="banner"] [data-pg-slider-thumbs] .swiper-slide-thumb-active::after {
+    opacity: 1;
+}
+@media (min-width: 64rem) {
+    [data-pg-slider="banner"] .swiper[data-pg-slider-thumbs] {
+        --pg-slider-space: 11px;
+        display: block;
+        padding-block: 0.9375rem;
+    }
+    [data-pg-slider="banner"]:has(.swiper[data-pg-slider-thumbs]) [data-pg-slider-dots] {
+        display: none;
+    }
+}
+@media (hover: hover) {
+    [data-pg-slider="banner"] [data-pg-slider-thumbs] .swiper-slide:not(.swiper-slide-thumb-active):hover::after {
+        opacity: 0.35;
+    }
 }
 
 /* ── backdrop: the slides behind one still block of content ──────────── */
@@ -165,10 +257,10 @@
     cursor: pointer;
 }
 [data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-prev] {
-    left: var(--pg-slider-gap);
+    left: calc(var(--pg-slider-gap) + var(--pg-slider-side, 0px));
 }
 [data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-next] {
-    right: var(--pg-slider-gap);
+    right: calc(var(--pg-slider-gap) + var(--pg-slider-side, 0px));
 }
 [data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-arrow] {
     display: block;
@@ -182,12 +274,7 @@
     opacity: 0.35;
     cursor: default;
 }
-@media (max-width: 22rem) {
-    [data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) :is([data-pg-slider-prev], [data-pg-slider-next]) {
-        display: none;
-    }
-}
-@media (min-width: 62rem) {
+@media (min-width: 64rem) {
     [data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"]) [data-pg-slider-arrow] {
         height: 2.75rem;
     }
@@ -221,7 +308,7 @@
 /* The toggle: the bottom right corner. */
 [data-pg-slider]:is([data-pg-slider="banner"], [data-pg-slider="backdrop"], [data-pg-slider="hero"]) [data-pg-slider-toggle] {
     position: absolute;
-    right: var(--pg-slider-gap);
+    right: calc(var(--pg-slider-gap) + var(--pg-slider-side, 0px));
     bottom: calc(var(--pg-slider-gap) - 0.5rem);
     z-index: 2;
     display: grid;
@@ -240,7 +327,7 @@
 /* ── side: the words beside the pictures ─────────────────────────────── */
 
 /* A phone: the pictures first, the words under them, the controls over
-   the picture — the arrows at its sides, the dots at its foot. From 62rem
+   the picture — the arrows at its sides, the dots at its foot. From 64rem
    on: the words at the left, the pictures at the right, the controls in
    a row under the words. One set of controls, moved by CSS. */
 [data-pg-slider="side"] {
@@ -249,7 +336,7 @@
     gap: 1.5rem;
 }
 /* As tall as its picture, never stretched to the words beside it: the
-   media area spans the words' rows from 62rem on. */
+   media area spans the words' rows from 64rem on. */
 [data-pg-slider="side"] > .swiper {
     grid-area: media;
     align-self: center;
@@ -349,7 +436,7 @@
     color: var(--pg-slider-control, #fff);
     cursor: pointer;
 }
-@media (min-width: 62rem) {
+@media (min-width: 64rem) {
     [data-pg-slider="side"] {
         grid-template-columns: 2fr 3fr;
         grid-template-areas: "text media" "controls media";
@@ -360,6 +447,11 @@
     }
     [data-pg-slider="side"] > [data-pg-slider-content] {
         align-self: end;
+    }
+    /* Contained: the words and the controls in from the start; the
+       pictures go on to the edge. */
+    [data-pg-slider="side"]:is([data-pg-slider-contain], [data-pg-slider-contain] *) > :is([data-pg-slider-content], [data-pg-slider-controls]) {
+        margin-inline-start: var(--pg-slider-side, 0px);
     }
     /* Beside the slider, not over a picture: the accent colour. */
     [data-pg-slider="side"] > [data-pg-slider-controls] {
@@ -398,34 +490,29 @@
 
 /* ── cards: a row of cards, a part of the next one showing ───────────── */
 
-/* A phone, up to 62rem: no Swiper — the row is the browser's own sideways
-   scroll, each card --pg-slider-card wide. From 62rem on: Swiper, with
+/* A phone, up to 64rem: no Swiper — the row is the browser's own sideways
+   scroll, each card --pg-slider-card wide. From 64rem on: Swiper, with
    --pg-slider-cards of them across (a half one at the end says there is
    more). --pg-slider-edge is the room at the row's ends. */
 [data-pg-slider="cards"] {
-    --pg-slider-card: 60vw;
+    --pg-slider-card: 37vw;
     --pg-slider-cards: 5.5;
     --pg-slider-edge: 15px;
 }
 [data-pg-slider="cards"] > .swiper {
     --pg-slider-space: 15px;
 }
-@media (min-width: 21.9375rem) {
-    [data-pg-slider="cards"] {
-        --pg-slider-card: 37vw;
-    }
-}
-@media (min-width: 36.0625rem) {
+@media (min-width: 40rem) {
     [data-pg-slider="cards"] {
         --pg-slider-card: 25vw;
     }
 }
-@media (min-width: 48.0625rem) {
+@media (min-width: 48rem) {
     [data-pg-slider="cards"] {
         --pg-slider-card: 20vw;
     }
 }
-@media (max-width: 61.9375rem) {
+@media (max-width: 63.99rem) {
     /* Swiper's own wrapper is content-box: the padding would make it
        wider than the row. */
     [data-pg-slider="cards"] > .swiper > .swiper-wrapper {
@@ -443,31 +530,26 @@
         width: var(--pg-slider-card);
     }
 }
-@media (min-width: 62rem) {
+@media (min-width: 64rem) {
     [data-pg-slider="cards"] {
         --pg-slider-edge: 28px;
     }
     [data-pg-slider="cards"] > .swiper {
-        padding-inline: var(--pg-slider-edge);
+        padding-inline: calc(var(--pg-slider-edge) + var(--pg-slider-side, 0px));
     }
     [data-pg-slider="cards"] .swiper-slide {
         width: calc((100% - (var(--pg-slider-cards) - 1) * var(--pg-slider-space)) / var(--pg-slider-cards));
     }
 }
-@media (min-width: 75rem) {
+@media (min-width: 80rem) {
     [data-pg-slider="cards"] {
         --pg-slider-cards: 6.5;
-    }
-}
-@media (min-width: 87.5rem) {
-    [data-pg-slider="cards"] {
-        --pg-slider-cards: 7.5;
     }
     [data-pg-slider="cards"] > .swiper {
         --pg-slider-space: 20px;
     }
 }
-@media (min-width: 120rem) {
+@media (min-width: 96rem) {
     [data-pg-slider="cards"] {
         --pg-slider-cards: 8;
     }
@@ -545,8 +627,8 @@
     opacity: 0.4;
     cursor: default;
 }
-/* Under 62rem nothing to press: the browser scrolls. */
-@media (max-width: 61.9375rem) {
+/* Under 64rem nothing to press: the browser scrolls. */
+@media (max-width: 63.99rem) {
     [data-pg-slider="cards"] :is([data-pg-slider-prev], [data-pg-slider-next]) {
         display: none;
     }
@@ -557,33 +639,28 @@
    defaults are :where()d down to the plain cards' weight and come after
    them, so a site's own values still win. */
 [data-pg-slider="cards"]:where([data-pg-slider-grow]) {
-    --pg-slider-card: 75vw;
+    --pg-slider-card: 60vw;
     --pg-slider-cards: 4;
 }
 [data-pg-slider="cards"]:where([data-pg-slider-grow]) > .swiper {
     --pg-slider-space: 10px;
 }
-@media (min-width: 21.9375rem) {
-    [data-pg-slider="cards"]:where([data-pg-slider-grow]) {
-        --pg-slider-card: 60vw;
-    }
-}
-@media (min-width: 36.0625rem) {
+@media (min-width: 40rem) {
     [data-pg-slider="cards"]:where([data-pg-slider-grow]) {
         --pg-slider-card: 40vw;
     }
 }
-@media (min-width: 62rem) {
+@media (min-width: 64rem) {
     [data-pg-slider="cards"]:where([data-pg-slider-grow]) > .swiper {
         --pg-slider-space: 23px;
     }
 }
-@media (min-width: 75rem) {
+@media (min-width: 80rem) {
     [data-pg-slider="cards"]:where([data-pg-slider-grow]) {
         --pg-slider-cards: 5;
     }
 }
-@media (min-width: 87.5rem) {
+@media (min-width: 96rem) {
     [data-pg-slider="cards"]:where([data-pg-slider-grow]) {
         --pg-slider-cards: 6;
     }
@@ -595,11 +672,11 @@
 [data-pg-slider="cards"][data-pg-slider-grow] > .swiper {
     padding-block: 15px 10px;
 }
-/* From 62rem on the row is cut 16px out from the cards — room for one
+/* From 64rem on the row is cut 16px out from the cards — room for one
    that grows, and less than the gap, so the next card shows no sliver. */
-@media (min-width: 62rem) {
+@media (min-width: 64rem) {
     [data-pg-slider="cards"][data-pg-slider-grow] > .swiper {
-        margin-inline: calc(var(--pg-slider-edge) - 16px);
+        margin-inline: calc(var(--pg-slider-edge) + var(--pg-slider-side, 0px) - 16px);
         padding: 25px 16px;
     }
 }
@@ -638,12 +715,19 @@
 [data-pg-slider="cards"] > .swiper > [data-pg-slider-next] {
     right: 0;
 }
+/* Contained, a row without growing cards: at the inside's ends. */
+[data-pg-slider="cards"]:not([data-pg-slider-grow]) > .swiper > [data-pg-slider-prev] {
+    left: var(--pg-slider-side, 0px);
+}
+[data-pg-slider="cards"]:not([data-pg-slider-grow]) > .swiper > [data-pg-slider-next] {
+    right: var(--pg-slider-side, 0px);
+}
 
 /* ── hero: a whole screen of pictures and videos, the words over them ── */
 
 /* --pg-slider-height tall (100svh). The pictures' .swiper fills it; the
    words' .swiper — data-pg-slider-text — sits over them: at the foot in
-   the middle on a phone, above the dots; at the bottom left from 62rem. */
+   the middle on a phone, above the dots; at the bottom left from 64rem. */
 [data-pg-slider="hero"] {
     height: var(--pg-slider-height, 100svh);
     overflow: clip;
@@ -710,9 +794,9 @@
     justify-content: flex-end;
     height: auto;
 }
-@media (min-width: 62rem) {
+@media (min-width: 64rem) {
     [data-pg-slider="hero"] > .swiper[data-pg-slider-text] {
-        left: 2.3rem;
+        left: calc(2.3rem + var(--pg-slider-side, 0px));
         bottom: 2rem;
         width: min(25rem, 55vw);
         translate: none;
@@ -722,7 +806,7 @@
 [data-pg-slider="hero"] [data-pg-slider-dots] {
     position: absolute;
     left: 50%;
-    /* Centred where the site has them: 39px up; 49px from 62rem. */
+    /* Centred where the site has them: 39px up; 49px from 64rem. */
     bottom: 1.625rem;
     z-index: 3;
     display: flex;
@@ -730,7 +814,7 @@
     width: auto;
     translate: -50% 0;
 }
-@media (min-width: 62rem) {
+@media (min-width: 64rem) {
     [data-pg-slider="hero"] [data-pg-slider-dots] {
         bottom: 2.25rem;
     }
@@ -780,7 +864,7 @@
 /* ── columns: pictures flowing up and down, side by side ─────────────── */
 
 /* A phone: the columns first, the words under them; each picture as wide
-   as its column, --pg-slider-tile tall. From 62rem on: the words at the
+   as its column, --pg-slider-tile tall. From 64rem on: the words at the
    left, the columns at the right, each picture a square of
    --pg-slider-tile. The columns are --pg-slider-height tall. */
 [data-pg-slider="columns"] {
@@ -792,7 +876,7 @@
     grid-area: text;
 }
 /* A line above and below: the pictures are cut there, the line gives
-   the cut an edge. On a phone the columns' own, from 62rem on the whole
+   the cut an edge. On a phone the columns' own, from 64rem on the whole
    slider's — across the words too. */
 [data-pg-slider="columns"] [data-pg-slider-columns] {
     grid-area: media;
@@ -863,13 +947,18 @@
     color: var(--pg-slider-control, #fff);
     cursor: pointer;
 }
-@media (min-width: 62rem) {
+@media (min-width: 64rem) {
     [data-pg-slider="columns"] {
         grid-template-columns: 1fr auto;
         grid-template-areas: "text media";
         align-items: center;
         column-gap: 3rem;
         border-block: 1px solid var(--pg-slider-line, rgb(128 128 128 / 0.3));
+    }
+    /* Contained: the words in from the start; the columns go on to the
+       edge. */
+    [data-pg-slider="columns"]:is([data-pg-slider-contain], [data-pg-slider-contain] *) > [data-pg-slider-content] {
+        margin-inline-start: var(--pg-slider-side, 0px);
     }
     [data-pg-slider="columns"] [data-pg-slider-columns] {
         border-block: 0;
@@ -930,8 +1019,8 @@
 
 /* ── gallery: a product's pictures, the small ones under them ─────────── */
 
-/* The big picture: --pg-slider-ratio (2 / 3), filling its box. Below 62rem
-   the arrows at its sides and white dots; from 62rem the small pictures
+/* The big picture: --pg-slider-ratio (2 / 3), filling its box. Below 64rem
+   the arrows at its sides and white dots; from 64rem the small pictures
    do the arrows' work, and the dots sit on a pill. */
 [data-pg-slider="gallery"] {
     --pg-slider-shade: transparent;
@@ -1007,7 +1096,7 @@
 [data-pg-slider="gallery"] [data-pg-slider-dots] .swiper-pagination-bullet-active {
     opacity: 1;
 }
-@media (min-width: 62rem) {
+@media (min-width: 64rem) {
     [data-pg-slider="gallery"] :is([data-pg-slider-prev], [data-pg-slider-next]) {
         display: none;
     }
@@ -1116,7 +1205,7 @@ html:has([data-pg-slider-viewer][open]) {
     margin: 0;
     padding: 0;
     border: 0;
-    background: rgb(10 10 10 / 0.94);
+    background: var(--pg-slider-viewer-shade, rgb(30 30 30 / 0.87));
     color: #fff;
     opacity: 0;
     transition: opacity 0.3s, overlay 0.3s allow-discrete, display 0.3s allow-discrete;
@@ -1213,12 +1302,12 @@ html:has([data-pg-slider-viewer][open]) {
     outline-offset: 2px;
 }
 /* On a phone a finger moves them: the arrows would cover the picture. */
-@media (max-width: 47.9375rem) {
+@media (max-width: 47.99rem) {
     [data-pg-slider-viewer] :is([data-pg-slider-viewer-prev], [data-pg-slider-viewer-next]) {
         display: none;
     }
 }
-@media (min-width: 62rem) {
+@media (min-width: 64rem) {
     [data-pg-slider-viewer] .swiper-slide {
         padding: 4rem 5rem;
     }
@@ -1235,4 +1324,264 @@ html:has([data-pg-slider-viewer][open]) {
     [data-pg-slider-viewer] {
         transition: none;
     }
+}
+
+/* ── variants: a product card, its colours under it ───────────────────── */
+
+/* The photos: --pg-slider-ratio (4 / 5), the watch whole in its box. Bars
+   along their foot, one a photo: on a phone always, with a mouse while it
+   is over the card. */
+[data-pg-slider="variants"] {
+    --pg-slider-shade: transparent;
+}
+[data-pg-slider="variants"] > .swiper:not([data-pg-slider-swatches]) {
+    position: relative;
+}
+[data-pg-slider="variants"] .swiper:not([data-pg-slider-swatches]) .pg-imageGroup {
+    position: relative;
+    display: block;
+    aspect-ratio: var(--pg-slider-ratio, 4 / 5);
+    overflow: clip;
+}
+[data-pg-slider="variants"] .swiper:not([data-pg-slider-swatches]) .pg-imageGroup > :is(img, picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+[data-pg-slider="variants"] [data-pg-slider-dots] {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.5rem;
+    left: 0.75rem;
+    z-index: 2;
+    display: flex;
+    gap: 4px;
+    width: auto;
+    transition: opacity 0.2s;
+}
+[data-pg-slider="variants"] [data-pg-slider-dots] .swiper-pagination-bullet {
+    flex: 1;
+    height: 2px;
+    margin: 0;
+    border-radius: 0;
+    background: var(--pg-slider-accent, currentColor);
+    opacity: 0.15;
+}
+[data-pg-slider="variants"] [data-pg-slider-dots] .swiper-pagination-bullet-active {
+    opacity: 1;
+}
+/* With sizes the photos' foot is theirs: the bars go to the top. */
+[data-pg-slider="variants"]:has([data-pg-slider-sizes]) [data-pg-slider-dots] {
+    top: 0.5rem;
+    bottom: auto;
+}
+@media (hover: hover) {
+    [data-pg-slider="variants"]:not(:hover) [data-pg-slider-dots] {
+        opacity: 0;
+    }
+}
+
+/* The colours: a row of small square photos, --pg-slider-swatch wide
+   (2.75rem); the one pressed framed in the accent. */
+[data-pg-slider="variants"] .swiper[data-pg-slider-swatches] {
+    --pg-slider-space: 4px;
+    width: 100%;
+    margin-top: 0.5rem;
+}
+[data-pg-slider="variants"] [data-pg-slider-swatches] .swiper-slide {
+    width: var(--pg-slider-swatch, 2.75rem);
+    margin: 0;
+    padding: 2px;
+    border: 1px solid transparent;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+[data-pg-slider="variants"] [data-pg-slider-swatches] .pg-imageGroup {
+    display: block;
+    aspect-ratio: 1;
+    overflow: clip;
+}
+[data-pg-slider="variants"] [data-pg-slider-swatches] .pg-imageGroup > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+[data-pg-slider="variants"] [data-pg-slider-filter][aria-pressed="true"] {
+    border-color: var(--pg-slider-accent, currentColor);
+}
+/* The focus ring inside the colour: the row's edge does not cut it, and
+   the row stays in line with the photos. */
+[data-pg-slider="variants"] [data-pg-slider-filter]:focus-visible {
+    outline: 2px solid var(--pg-slider-accent, currentColor);
+    outline-offset: -2px;
+}
+@media (hover: hover) {
+    [data-pg-slider="variants"] [data-pg-slider-filter][aria-pressed="false"]:hover {
+        border-color: rgb(128 128 128 / 0.5);
+    }
+}
+
+/* The arrows at the row's ends, while there is more that way and the mouse
+   is on the card — for the mouse only: a finger drags the row. Over the row's end, a box of their
+   own (--pg-slider-ground) as big as a colour, its shadow over the colours;
+   out of the keys' way, so no focus ring. */
+[data-pg-slider="variants"] [data-pg-slider-step] {
+    display: none;
+}
+@media (hover: hover) {
+    [data-pg-slider="variants"]:hover [data-pg-slider-step]:not(:disabled) {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: var(--pg-slider-swatch, 2.75rem);
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        /* The edge a colour shows under the mouse. */
+        border: 1px solid rgb(128 128 128 / 0.5);
+        outline: 0;
+        background: var(--pg-slider-ground, #fff);
+        color: var(--pg-slider-step-colour, #000);
+        cursor: pointer;
+    }
+    /* A box of its own, the chevron in its middle; a clean edge, the
+       shadow starting outside it, over the colours. */
+    [data-pg-slider="variants"] [data-pg-slider-step="prev"] {
+        left: 0;
+        box-shadow: 8px 0 10px -4px var(--pg-slider-step-shadow, rgb(0 0 0 / 0.22));
+    }
+    [data-pg-slider="variants"] [data-pg-slider-step="next"] {
+        right: 0;
+        box-shadow: -8px 0 10px -4px var(--pg-slider-step-shadow, rgb(0 0 0 / 0.22));
+    }
+    [data-pg-slider="variants"] [data-pg-slider-step] svg {
+        display: block;
+        width: 0.5rem;
+        height: 0.9rem;
+    }
+    [data-pg-slider="variants"] [data-pg-slider-step="prev"] svg {
+        rotate: 180deg;
+    }
+}
+
+/* A colour as a dot of its colour — a <span style="--pg-slider-colour: #000"> in the
+   button instead of a photo: round, the pressed one ringed. */
+[data-pg-slider="variants"] [data-pg-slider-swatches] .swiper-slide:has(> :not(.pg-imageGroup)) {
+    border-radius: 50%;
+}
+[data-pg-slider="variants"] [data-pg-slider-swatches] .swiper-slide > :not(.pg-imageGroup) {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--pg-slider-colour, currentColor);
+    box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.35);
+}
+
+/* data-pg-slider-more: the colours wrap — no Swiper for the row — the
+   first few and a "+N"; pressed, the rest come down a line. */
+[data-pg-slider="variants"] .swiper[data-pg-slider-more] > .swiper-wrapper {
+    flex-wrap: wrap;
+    gap: var(--pg-slider-space);
+}
+[data-pg-slider="variants"] [data-pg-slider-swatches] [hidden] {
+    display: none;
+}
+[data-pg-slider="variants"] [data-pg-slider-more-button] {
+    min-width: var(--pg-slider-swatch, 2.75rem);
+    height: var(--pg-slider-swatch, 2.75rem);
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+[data-pg-slider="variants"] [data-pg-slider-more-button]:focus-visible {
+    outline: 2px solid var(--pg-slider-accent, currentColor);
+    outline-offset: -2px;
+}
+@media (hover: hover) {
+    [data-pg-slider="variants"] [data-pg-slider-more-button]:hover {
+        text-decoration: underline;
+    }
+}
+
+/* A colour's sizes: links to the product; one sold out — aria-disabled —
+   faded, a line across it. On a phone under the photos; with a mouse over
+   their foot while the mouse is on the card, or a key is in it. */
+[data-pg-slider="variants"] [data-pg-slider-sizes] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    padding-top: 0.5rem;
+}
+[data-pg-slider="variants"] [data-pg-slider-sizes] > :not(a, [aria-disabled]) {
+    flex-basis: 100%;
+    margin: 0;
+}
+[data-pg-slider="variants"] [data-pg-slider-sizes] > :is(a, [aria-disabled]) {
+    display: grid;
+    place-items: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0.5rem;
+    border: 1px solid rgb(128 128 128 / 0.4);
+    color: inherit;
+    font-size: 0.875rem;
+    text-decoration: none;
+}
+[data-pg-slider="variants"] [data-pg-slider-sizes] > [aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: linear-gradient(
+        to top right,
+        transparent calc(50% - 0.5px),
+        currentColor calc(50% - 0.5px),
+        currentColor calc(50% + 0.5px),
+        transparent calc(50% + 0.5px)
+    );
+}
+[data-pg-slider="variants"] [data-pg-slider-sizes] > a:focus-visible {
+    outline: 2px solid var(--pg-slider-accent, currentColor);
+    outline-offset: 1px;
+}
+@media (hover: hover) {
+    [data-pg-slider="variants"] .swiper [data-pg-slider-sizes] {
+        position: absolute;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        left: 0.75rem;
+        z-index: 3;
+        padding: 0.75rem;
+        background: var(--pg-slider-panel, rgb(255 255 255 / 0.95));
+        color: #111;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.2s,
+            visibility 0.2s;
+    }
+    /* Under the mouse, or a key in the card — not a click's focus left
+       behind, or a size pressed would keep its card's sizes open. */
+    [data-pg-slider="variants"]:is(:hover, :has(:focus-visible)) .swiper [data-pg-slider-sizes] {
+        opacity: 1;
+        visibility: visible;
+    }
+    [data-pg-slider="variants"] [data-pg-slider-sizes] > a:hover {
+        border-color: currentColor;
+    }
+}
+
+/* A code, a price, a link of another colour: out of sight. */
+[data-pg-slider="variants"] [data-pg-slider-tag][hidden] {
+    display: none;
 }

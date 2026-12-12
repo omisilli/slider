@@ -18,15 +18,23 @@
  * tested together. Its version is SWIPER_VERSION.
  *
  * Types — the value of data-pg-slider:
- *   banner     one slide across, a picture and a line over it
+ *   banner     one slide across, a picture and a line over it. With a
+ *              .swiper of data-pg-slider-thumbs — a small picture a slide,
+ *              in the same order — those sit under it from 64rem on, the
+ *              mouse passing over one shows its slide, and the dots step
+ *              aside; on a phone the dots. Its arrows and dots then go in
+ *              the big .swiper, so they sit on the picture. A <picture>
+ *              gives each screen its own: --pg-slider-ratio per screen,
+ *              and --pg-slider-height: auto from 64rem on, keep the box
+ *              the picture's shape
  *   backdrop   the slides move behind one still block of content —
  *              data-pg-slider-content — the same over every picture;
  *              the content sets the height, and the slides do not follow
  *              a finger or the mouse: the buttons on it are for pressing
  *   side       the words — data-pg-slider-content — beside the pictures;
  *              the controls, in data-pg-slider-controls, over the picture
- *              on a phone and under the words from 62rem on
- *   cards      a row of cards, a part of the next one showing. From 62rem
+ *              on a phone and under the words from 64rem on
+ *   cards      a row of cards, a part of the next one showing. From 64rem
  *              on Swiper moves them, the arrows wherever they are in the
  *              root; under it Swiper is off and the row is the browser's
  *              own sideways scroll, the arrows hidden. With
@@ -45,13 +53,39 @@
  *              The mouse does not hold it: it is all of the screen
  *   gallery    a product's pictures: a big one, the small ones under it —
  *              a .swiper with data-pg-slider-thumbs, a slide for each, in
- *              the same order — pressed to show theirs. Buttons with
- *              data-pg-slider-filter="black" leave only the slides that
- *              carry data-pg-slider-tag="black" (more than one, spaces
- *              between); ="" brings them all back. A link with
+ *              the same order — pressed, or with the mouse only passed
+ *              over, to show theirs; the one in sight comes to their
+ *              middle, as far as the row goes. Buttons with
+ *              data-pg-slider-filter="black" go to the nearest slide that
+ *              carries data-pg-slider-tag="black" (more than one, spaces
+ *              between), ="" to the first; the button of the slide in
+ *              sight is the pressed one. data-pg-slider-filter-mode=
+ *              "only" on the root: a button leaves only its slides
+ *              instead, ="" brings them all back. A link with
  *              data-pg-slider-zoom on a slide opens its href — and the
  *              others in sight — whole, in a dialog: the page stays still
  *              under it, keys and a finger move it. Never round: no loop
+ *   variants   a product card, its colours under it: the big .swiper
+ *              holds every colour's photos, each slide's
+ *              data-pg-slider-tag its colour; a .swiper of
+ *              data-pg-slider-swatches holds a button a colour —
+ *              data-pg-slider-filter="red" — and the one pressed leaves
+ *              only its photos. Anything else in the card with a
+ *              data-pg-slider-tag — a code, a price, a link — shows only
+ *              for its colour. The mouse moving across the photos goes
+ *              through them, with bars along their foot, back to the
+ *              first as it leaves; a finger swipes. The mouse moving
+ *              along the colours slides them, no press needed; only a
+ *              press changes the colour. A colour button may hold a
+ *              small photo or a dot of its colour (--pg-slider-colour on a
+ *              span). data-pg-slider-more="4" on the colours: four show,
+ *              a "+N" shows the rest, the row growing down a line — no
+ *              Swiper for that row then. data-pg-slider-sizes
+ *              — tagged with a colour too — holds that colour's sizes,
+ *              links to the product, one sold out aria-disabled="true":
+ *              over the photos' foot while the mouse is on the card, under
+ *              them on a phone. Many cards on a page: the arrow keys are
+ *              left to the page. Never round: no loop
  *
  * A <video> in a slide plays — muted, from its start — while its slide is
  * the one in sight and the slider goes; held, off screen, in a hidden tab
@@ -84,6 +118,9 @@
  *                                 by itself for more than five seconds, a
  *                                 slider should have one
  *
+ * Screen widths are Tailwind's: sm 40rem, md 48rem, lg 64rem, xl 80rem,
+ * 2xl 96rem.
+ *
  * Swiper is given the keyboard (arrow keys while the slider is on screen)
  * and its accessibility module (carousel roles, "2 / 5" on each slide, a
  * live region). Images: loading="lazy" on the img; the next and previous
@@ -94,7 +131,7 @@ export { Swiper };
 /** The Swiper inside — the one this release was tested with. */
 export const SWIPER_VERSION = "14.5.0";
 /** This package's version: kept in step with package.json. */
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 const ROOT = "data-pg-slider";
 const AUTOPLAY = "data-pg-slider-autoplay";
 const LOOP = "data-pg-slider-loop";
@@ -112,7 +149,19 @@ const TEXT = "data-pg-slider-text";
    on a slide, and the link that opens a picture whole. */
 const THUMBS = "data-pg-slider-thumbs";
 const FILTER = "data-pg-slider-filter";
+/* go (default): a button goes to its kind's nearest slide · only: it
+   leaves only its kind's slides. */
+const MODE = "data-pg-slider-filter-mode";
 const TAG = "data-pg-slider-tag";
+/* variants: the row of colour buttons under a product card. */
+const SWATCHES = "data-pg-slider-swatches";
+/* variants: a colour's sizes, over the photos' foot — links to the product. */
+const SIZES = "data-pg-slider-sizes";
+/* variants: on the colours, how many show at first; a "+N" button shows
+   the rest, the row growing down a line. */
+const MORE = "data-pg-slider-more";
+/* Its words for a screen reader; {n} is the count. */
+const MORE_LABEL = "data-pg-slider-more-label";
 const ZOOM = "data-pg-slider-zoom";
 const VIEWER = "data-pg-slider-viewer";
 /* A ring dot: a dot inside, and round it the time to the next slide —
@@ -121,8 +170,8 @@ const RING = '<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><cir
 /* Written on a card wholly past the start edge — the sliver left in the
    padding is hidden, so the row starts clean. */
 const OUT = "data-pg-slider-out";
-/* cards: Swiper from 62rem on; under it, the browser's own scroll. */
-const wide = typeof matchMedia === "undefined" ? null : matchMedia("(min-width: 62rem)");
+/* cards: Swiper from 64rem on; under it, the browser's own scroll. */
+const wide = typeof matchMedia === "undefined" ? null : matchMedia("(min-width: 64rem)");
 const fits = (root) => root.getAttribute(ROOT) !== "cards" || !!wide?.matches;
 /* Drawn into an empty arrow button — a chevron, pointing right; the prev
    button's is turned round in CSS. Taken out again when the slider goes. */
@@ -175,6 +224,42 @@ function columnOptions(root, container) {
         autoplay: false,
     };
 }
+/* Columns, round: Swiper's loop copies nothing — it carries slides from
+   one end to the other, so it needs those in sight and as many again
+   half over. Too few, and the package copies the column's slides, whole
+   rounds, before Swiper starts; the copies are hidden from screen readers
+   and the Tab key, and go with the slider. */
+function fill(container) {
+    const wrapper = container.querySelector(".swiper-wrapper");
+    const slides = wrapper ? [...wrapper.children] : [];
+    const first = slides[0];
+    if (!wrapper || !first)
+        return [];
+    const gap = space(container);
+    // Before Swiper, a slide is stretched to the column: its picture's
+    // box is a slide's height.
+    const step = (first.firstElementChild ?? first).getBoundingClientRect().height + gap;
+    if (step <= gap)
+        return [];
+    // In sight, centred: odd, one more on the way in — and one to spare
+    // for a taller column after a resize.
+    let inSight = Math.ceil((container.getBoundingClientRect().height + gap) / step);
+    if (inSight % 2 === 0)
+        inSight += 1;
+    const need = inSight + Math.ceil(inSight / 2) + 1;
+    const copies = [];
+    while (slides.length + copies.length < need) {
+        slides.forEach((slide) => {
+            const copy = slide.cloneNode(true);
+            copy.setAttribute("aria-hidden", "true");
+            copy.inert = true;
+            copy.removeAttribute("id");
+            copies.push(copy);
+        });
+    }
+    wrapper.append(...copies);
+    return copies;
+}
 /* Columns: every one moves on at the same moment — the first down, the
    next up, and so on — then waits out the move and the delay again. */
 function tick(s) {
@@ -211,18 +296,23 @@ function optionsOf(root) {
     const still = type === "backdrop";
     // cards: as many as CSS makes room for — --pg-slider-cards.
     const cards = type === "cards";
+    // variants: a card among many — the mouse goes through the photos
+    // by moving, never by dragging, and the arrow keys stay the page's.
+    const card = type === "variants";
     return {
         slidesPerView: cards ? "auto" : 1,
         spaceBetween: space(own(root, ".swiper")[0] ?? root),
         // A gallery is never round: its filter takes slides out and in.
-        loop: root.hasAttribute(LOOP) && type !== "gallery",
+        loop: root.hasAttribute(LOOP) && type !== "gallery" && !card,
         speed: reduced() ? 0 : number(root, SPEED, 600),
         effect: fade && !cards ? "fade" : "slide",
         fadeEffect: { crossFade: true },
         allowTouchMove: !still,
-        grabCursor: !still,
-        lazyPreloadPrevNext: 1,
-        keyboard: { enabled: true, onlyInViewport: true },
+        simulateTouch: !card,
+        grabCursor: !still && !card,
+        // variants: the mouse may go to any photo at once — all near.
+        lazyPreloadPrevNext: card ? 4 : 1,
+        keyboard: { enabled: !card, onlyInViewport: true },
         a11y: {
             enabled: true,
             prevSlideMessage: label(prev, "Previous slide"),
@@ -286,13 +376,35 @@ function textOptions(root) {
     };
 }
 /* gallery: the small pictures — as many as fit, pressed to show theirs.
-   Swiper's thumbs module marks the one in sight and keeps it in view. */
-function thumbOptions(container) {
+   Swiper's thumbs module marks the one in sight; it is brought to the
+   middle of the row, and at the row's ends the row stops. */
+function thumbOptions(container, few) {
+    return {
+        slidesPerView: "auto",
+        centeredSlides: true,
+        centeredSlidesBounds: true,
+        // banner: a short row sits in the middle, not at the start.
+        centerInsufficientSlides: few,
+        spaceBetween: space(container),
+        speed: reduced() ? 0 : 300,
+        watchSlidesProgress: true,
+        keyboard: { enabled: false },
+        a11y: { enabled: false },
+        autoplay: false,
+    };
+}
+/* May it move on by itself now? */
+const goes = (s) => !s.root.hasAttribute(PAUSED) && !s.under && !s.focused && s.inSight && !s.hidden;
+/* variants: the colours — as many as fit, moved a colour at a time by the
+   mouse or dragged by a finger; a press is the only thing that changes a
+   colour. */
+function swatchOptions(container) {
     return {
         slidesPerView: "auto",
         spaceBetween: space(container),
         speed: reduced() ? 0 : 300,
         watchSlidesProgress: true,
+        slideToClickedSlide: false,
         keyboard: { enabled: false },
         a11y: { enabled: false },
         autoplay: false,
@@ -307,7 +419,7 @@ function settle(s) {
     if (!s.autoplay)
         return;
     s.toggles.forEach((b) => b.setAttribute("aria-pressed", String(held)));
-    const go = !held && !s.under && !s.focused && s.inSight && !s.hidden;
+    const go = goes(s);
     if (s.clock) {
         // Held: the moves under way end together; going on, a whole wait.
         if (go && s.clock.timer === null)
@@ -343,10 +455,12 @@ function add(root, sights) {
     const columns = root.getAttribute(ROOT) === "columns";
     const hero = root.getAttribute(ROOT) === "hero";
     const gallery = root.getAttribute(ROOT) === "gallery";
+    const banner = root.getAttribute(ROOT) === "banner";
+    const variants = root.getAttribute(ROOT) === "variants";
     const containers = root.classList.contains("swiper")
         ? [root]
         : own(root, ".swiper")
-            .filter((c) => !c.hasAttribute(TEXT) && !c.hasAttribute(THUMBS))
+            .filter((c) => !c.hasAttribute(TEXT) && !c.hasAttribute(THUMBS) && !c.hasAttribute(SWATCHES))
             .slice(0, columns ? undefined : 1);
     if (!containers.length)
         return;
@@ -358,18 +472,18 @@ function add(root, sights) {
     // gallery: the slides as written, before Swiper or the filter move them;
     // the small pictures first, for the big ones to be tied to.
     const slidesOf = (c) => c ? [...(c.querySelector(".swiper-wrapper")?.children ?? [])] : [];
-    const thumbsEl = gallery ? own(root, `.swiper[${THUMBS}]`)[0] : undefined;
-    const pictures = gallery ? slidesOf(containers[0]) : [];
+    const thumbsEl = gallery || banner ? own(root, `.swiper[${THUMBS}]`)[0] : undefined;
+    const pictures = gallery || variants ? slidesOf(containers[0]) : [];
     const smalls = slidesOf(thumbsEl);
     let thumbs;
     if (thumbsEl) {
         // The dots and the arrows say the same to a screen reader and a key.
         thumbsEl.setAttribute("aria-hidden", "true");
-        thumbs = new Swiper(thumbsEl, thumbOptions(thumbsEl));
+        thumbs = new Swiper(thumbsEl, thumbOptions(thumbsEl, banner));
         thumbs.on("beforeResize", () => {
             thumbs.params.spaceBetween = space(thumbsEl);
         });
-        options[0].thumbs = { swiper: thumbs, autoScrollOffset: 1 };
+        options[0].thumbs = { swiper: thumbs };
     }
     const delay = number(root, AUTOPLAY, 0);
     const autoplay = columns ? delay > 0 : !!options[0].autoplay;
@@ -383,11 +497,21 @@ function add(root, sights) {
         b.insertAdjacentHTML("beforeend", ARROW);
         drawn.push(b.lastElementChild);
     });
+    const copies = columns && root.hasAttribute(LOOP) ? containers.flatMap(fill) : [];
     const swipers = containers.map((container, i) => {
         const swiper = new Swiper(container, options[i]);
         // Swiper starts the autoplay itself on init; settle() decides.
         if (options[i].autoplay)
             swiper.autoplay.stop();
+        // A move made while it waits — an arrow, a dot, a small picture
+        // under the mouse — ends with Swiper going on by itself: it waits
+        // again while it should.
+        if (options[i].autoplay)
+            swiper.on("autoplayResume", () => {
+                const s = sliders.get(root);
+                if (s && !goes(s))
+                    swiper.autoplay.pause();
+            });
         // The room between slides may change with the screen: read it
         // again as Swiper measures.
         swiper.on("beforeResize", () => {
@@ -397,6 +521,16 @@ function add(root, sights) {
     });
     if (thumbs)
         swipers.push(thumbs);
+    const rowEl = variants ? own(root, `.swiper[${SWATCHES}]`)[0] : undefined;
+    let row;
+    // With a "+N" the colours wrap: no Swiper for the row.
+    if (rowEl && !rowEl.hasAttribute(MORE)) {
+        row = new Swiper(rowEl, swatchOptions(rowEl));
+        row.on("beforeResize", () => {
+            row.params.spaceBetween = space(rowEl);
+        });
+        swipers.push(row);
+    }
     const s = {
         root,
         swipers,
@@ -410,6 +544,7 @@ function add(root, sights) {
         hidden: document.hidden,
         off: [
             () => drawn.forEach((el) => el.remove()),
+            () => copies.forEach((el) => el.remove()),
             () => thumbsEl?.removeAttribute("aria-hidden"),
         ],
     };
@@ -489,6 +624,16 @@ function add(root, sights) {
         quiet();
         s.off.push(() => words.slides.forEach((slide) => (slide.inert = false)));
     }
+    if (thumbs)
+        glance(main, thumbs, on, s);
+    if (variants) {
+        sift(root, main, undefined, pictures, [], on, s);
+        scrub(main, on);
+        if (row)
+            slide(root, row, on, s);
+        else if (rowEl)
+            more(rowEl, on, s);
+    }
     if (gallery) {
         sift(root, main, thumbs, pictures, smalls, on, s);
         zoomOf(root, main, on);
@@ -517,13 +662,141 @@ function edge(swiper, s) {
     mark(true);
     s.off.push(() => swiper.slides.forEach((slide) => slide.removeAttribute(OUT)));
 }
-/* gallery: a button leaves only the slides of its kind — and their small
-   pictures — taken out of Swiper and put back, so the dots count only
-   those in sight. The one pressed at the start is shown from the start. */
+const STEP = "data-pg-slider-step";
+// What an arrow covers at each end, when it shows.
+function covered(row) {
+    const el = row.el;
+    const width = (side) => el.querySelector(`:scope > [${STEP}="${side}"]`)?.offsetWidth ?? 0;
+    return [width("prev"), width("next")];
+}
+function shift(row, to) {
+    const go = row;
+    const at = Math.min(go.minTranslate(), Math.max(go.maxTranslate(), to));
+    if (Math.abs(at - row.translate) < 0.5)
+        return;
+    go.translateTo(at, reduced() ? 0 : 300, false);
+    go.updateActiveIndex();
+}
+// Where a colour sits in the row — from the layout and the row's place to
+// be, so a row still sliding counts where it is going.
+function spot(row, i) {
+    const left = row.slidesGrid[i] + row.translate;
+    return [left, left + row.slidesSizesGrid[i]];
+}
+function reveal(row, i, always = false) {
+    if (!row.slides[i] || row.destroyed || row.isLocked)
+        return;
+    const [left, right] = spot(row, i);
+    const [before, after] = covered(row);
+    const from = before;
+    const to = row.size - after;
+    if (!always && left >= from - 0.5 && right <= to + 0.5)
+        return;
+    const room = Number(row.params.spaceBetween) || 0;
+    const gapBefore = i === 0 ? 0 : room;
+    const gapAfter = i === row.slides.length - 1 ? 0 : room;
+    if (left - gapBefore < from - 0.5)
+        shift(row, row.translate + (from - (left - gapBefore)));
+    else if (right + gapAfter > to + 0.5)
+        shift(row, row.translate - (right + gapAfter - to));
+}
+function glance(main, thumbs, on, s) {
+    // Round (a banner's loop), Swiper moves the big slides about: the small
+    // ones are counted by realIndex.
+    const round = !!main.params.loop;
+    const at = () => (round ? main.realIndex : main.activeIndex);
+    const middle = () => {
+        if (!thumbs.destroyed)
+            thumbs.slideTo(at());
+    };
+    main.on("slideChange", middle);
+    middle();
+    on(thumbs.el, "pointerover", (e) => {
+        if (e.pointerType !== "mouse" || e.buttons)
+            return;
+        const slide = e.target.closest(".swiper-slide");
+        const i = slide ? thumbs.slides.indexOf(slide) : -1;
+        if (i < 0 || i === at())
+            return;
+        if (round)
+            main.slideToLoop(i);
+        else
+            main.slideTo(i);
+    });
+    s.off.push(() => main.off("slideChange", middle));
+}
+/* gallery: a button goes to the nearest slide of its kind, and the button
+   of the slide in sight is the pressed one. With filter-mode "only" it
+   leaves only the slides of its kind — and their small pictures — taken
+   out of Swiper and put back, so the dots count only those in sight; the
+   one pressed at the start is shown from the start. */
 function sift(root, main, thumbs, pictures, smalls, on, s) {
     const buttons = own(root, `[${FILTER}]`);
     if (!buttons.length)
         return;
+    const kindOf = (el, attr) => (el.getAttribute(attr) ?? "").trim();
+    const tagsOf = (slide) => kindOf(slide, TAG).split(/\s+/).filter(Boolean);
+    const press = (button) => {
+        if (button)
+            buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    };
+    buttons.forEach((b) => {
+        if (b.tagName === "BUTTON" && !b.getAttribute("type"))
+            b.setAttribute("type", "button");
+    });
+    // variants: a colour is always only its own photos.
+    const only = kindOf(root, MODE) === "only" || root.getAttribute(ROOT) === "variants";
+    // Whatever else carries a kind — a code, a price — shows for its kind.
+    const notes = own(root, `[${TAG}]`).filter((el) => !pictures.includes(el));
+    if (!only) {
+        // The move a button asked for leaves that button pressed — "" too.
+        let asked = false;
+        const go = (button) => {
+            const kind = kindOf(button, FILTER);
+            const at = main.activeIndex;
+            let to = kind ? -1 : 0;
+            if (kind) {
+                main.slides.forEach((slide, i) => {
+                    if (!tagsOf(slide).includes(kind))
+                        return;
+                    // The nearest; of two as near, the one ahead.
+                    if (to < 0 || Math.abs(i - at) < Math.abs(to - at) || (Math.abs(i - at) === Math.abs(to - at) && i > at))
+                        to = i;
+                });
+            }
+            press(button);
+            if (to < 0 || to === at)
+                return;
+            asked = true;
+            main.slideTo(to);
+        };
+        // The slide in sight says which button is pressed: the one pressed
+        // still, if it is one of its kinds; else its first kind's; else "".
+        const follow = () => {
+            if (asked) {
+                asked = false;
+                return;
+            }
+            const tags = tagsOf(main.slides[main.activeIndex] ?? root);
+            const now = buttons.find((b) => b.getAttribute("aria-pressed") === "true");
+            if (now && tags.includes(kindOf(now, FILTER)))
+                return;
+            press(buttons.find((b) => tags.includes(kindOf(b, FILTER))) ?? buttons.find((b) => !kindOf(b, FILTER)));
+        };
+        buttons.forEach((b) => on(b, "click", () => go(b)));
+        main.on("slideChange", follow);
+        const pressed = buttons.find((b) => b.getAttribute("aria-pressed") === "true");
+        if (pressed) {
+            buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === pressed)));
+            go(pressed);
+            if (asked)
+                main.slideTo(main.activeIndex, 0);
+        }
+        else
+            follow();
+        s.off.push(() => main.off("slideChange", follow));
+        return;
+    }
     const place = (indexes) => {
         // The small ones first: the big ones, as they change, mark theirs.
         if (thumbs) {
@@ -539,17 +812,14 @@ function sift(root, main, thumbs, pictures, smalls, on, s) {
     };
     const every = pictures.map((_, i) => i);
     const show = (button) => {
-        const kind = (button.getAttribute(FILTER) ?? "").trim();
-        const kept = kind ? every.filter((i) => (pictures[i].getAttribute(TAG) ?? "").split(/\s+/).includes(kind)) : every;
+        const kind = kindOf(button, FILTER);
+        const kept = kind ? every.filter((i) => tagsOf(pictures[i]).includes(kind)) : every;
         // A kind with no picture: all of them, never an empty gallery.
         place(kept.length ? kept : every);
-        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        notes.forEach((el) => (el.hidden = !!kind && !tagsOf(el).includes(kind)));
+        press(button);
     };
-    buttons.forEach((b) => {
-        if (b.tagName === "BUTTON" && !b.getAttribute("type"))
-            b.setAttribute("type", "button");
-        on(b, "click", () => show(b));
-    });
+    buttons.forEach((b) => on(b, "click", () => show(b)));
     const pressed = buttons.find((b) => b.getAttribute("aria-pressed") === "true");
     if (pressed)
         show(pressed);
@@ -559,6 +829,150 @@ function sift(root, main, thumbs, pictures, smalls, on, s) {
     s.off.push(() => {
         if (!main.destroyed)
             place(every);
+        notes.forEach((el) => (el.hidden = false));
+    });
+}
+/* variants: the mouse moving across the photos goes through them — its
+   place across them is the photo's — back to the first as it leaves. A
+   mouse only: a finger swipes. */
+function scrub(main, on) {
+    const el = main.el;
+    on(el, "pointermove", (e) => {
+        // Over the sizes, the photo stays: the mouse is on its way to one.
+        if (e.pointerType !== "mouse" || main.destroyed || e.target.closest(`[${SIZES}]`))
+            return;
+        const box = el.getBoundingClientRect();
+        const n = main.slides.length;
+        const i = Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - box.left) / box.width) * n)));
+        if (i !== main.activeIndex)
+            main.slideTo(i, 0);
+    });
+    on(el, "pointerleave", (e) => {
+        if (e.pointerType === "mouse" && !main.destroyed && main.activeIndex)
+            main.slideTo(0, 0);
+    });
+}
+/* variants: the colours' row stays under the mouse — a colour half out of
+   sight comes just whole, the arrows at the ends go a page along — and, as
+   the mouse leaves, the pressed one comes back into sight. */
+function slide(root, row, on, s) {
+    const el = row.el;
+    const go = row;
+    const pressed = () => row.slides.findIndex((b) => b.matches(`[${FILTER}][aria-pressed="true"]`));
+    const back = () => {
+        const i = pressed();
+        if (i >= 0)
+            reveal(row, i);
+    };
+    // An arrow at each end, while there is more that way, as wide as a
+    // colour: the mouse on it goes along a colour at a time, on and on while
+    // it stays — no press needed, a press goes one more. For the mouse — a
+    // key goes through the colours, a finger drags the row.
+    const arrows = ["prev", "next"].map((side) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.tabIndex = -1;
+        button.setAttribute("aria-hidden", "true");
+        button.setAttribute(STEP, side);
+        button.innerHTML = ARROW;
+        el.append(button);
+        return button;
+    });
+    const [prev, next] = arrows;
+    const paint = () => {
+        if (row.destroyed)
+            return;
+        prev.disabled = go.isLocked || row.translate >= go.minTranslate() - 0.5;
+        next.disabled = go.isLocked || row.translate <= go.maxTranslate() + 0.5;
+    };
+    row.on("setTranslate", paint);
+    row.on("resize", paint);
+    paint();
+    // One colour along: the first not whole that way comes whole.
+    const step = (forth) => {
+        if (row.destroyed || go.isLocked || (forth ? next : prev).disabled)
+            return;
+        const [before, after] = covered(row);
+        const spots = row.slides.map((_, i) => spot(row, i));
+        const i = forth
+            ? spots.findIndex(([, right]) => right > go.size - after + 0.5)
+            : spots.map(([left]) => left < before - 0.5).lastIndexOf(true);
+        if (i >= 0)
+            reveal(row, i, true);
+    };
+    let going = 0;
+    const stop = () => {
+        clearInterval(going);
+        going = 0;
+    };
+    arrows.forEach((button) => {
+        const forth = button === next;
+        on(button, "pointerenter", (e) => {
+            if (e.pointerType !== "mouse")
+                return;
+            stop();
+            step(forth);
+            going = window.setInterval(() => (button.disabled ? stop() : step(forth)), 450);
+        });
+        on(button, "pointerleave", stop);
+        on(button, "click", () => step(forth));
+    });
+    s.off.push(() => {
+        stop();
+        row.off("setTranslate", paint);
+        row.off("resize", paint);
+        arrows.forEach((b) => b.remove());
+    });
+    // The mouse coming onto a colour half out of sight, or under an arrow,
+    // brings it just whole; one wholly in sight stays.
+    on(el, "pointerover", (e) => {
+        if (e.pointerType !== "mouse" || e.buttons || row.destroyed || go.isLocked)
+            return;
+        const colour = e.target.closest(".swiper-slide");
+        const i = colour ? row.slides.indexOf(colour) : -1;
+        if (i >= 0)
+            reveal(row, i);
+    });
+    // A key on a colour: it comes whole.
+    on(el, "focusin", (e) => {
+        const i = row.slides.indexOf(e.target.closest(".swiper-slide"));
+        if (i >= 0)
+            reveal(row, i);
+    });
+    on(el, "pointerleave", (e) => {
+        if (e.pointerType === "mouse")
+            back();
+    });
+    on(root, "click", (e) => {
+        if (e.target.closest(`[${FILTER}]`))
+            back();
+    });
+    back();
+}
+/* variants: the first colours, a "+N" for the rest. Pressed, the rest
+   show — the row growing down a line, not along — and the button goes;
+   no closing. The colour pressed at the start always shows. */
+function more(row, on, s) {
+    const keep = Math.max(1, Math.floor(Number(row.getAttribute(MORE)) || 4));
+    const colours = [...row.querySelectorAll(`[${FILTER}]`)];
+    const rest = colours.filter((b, i) => i >= keep && b.getAttribute("aria-pressed") !== "true");
+    if (!rest.length)
+        return;
+    rest.forEach((b) => (b.hidden = true));
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute(`${MORE}-button`, "");
+    button.setAttribute("aria-label", (row.getAttribute(MORE_LABEL) || "{n} more colours").replace("{n}", String(rest.length)));
+    button.textContent = `+${rest.length}`;
+    (colours[colours.length - 1].parentElement ?? row).append(button);
+    on(button, "click", () => {
+        rest.forEach((b) => (b.hidden = false));
+        button.remove();
+        rest[0].focus();
+    });
+    s.off.push(() => {
+        rest.forEach((b) => (b.hidden = false));
+        button.remove();
     });
 }
 /* gallery: the dialog the pictures open in, whole — one for the page,
@@ -609,9 +1023,16 @@ function zoomOf(root, main, on) {
         if (!link || !root.contains(link) || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
             return;
         e.preventDefault();
-        const links = main.slides
-            .map((slide) => slide.querySelector(`a[${ZOOM}]`))
-            .filter((a) => !!a);
+        // The slides that open, and where each is in the gallery.
+        const indexes = [];
+        const links = [];
+        main.slides.forEach((slide, i) => {
+            const a = slide.querySelector(`a[${ZOOM}]`);
+            if (a) {
+                indexes.push(i);
+                links.push(a);
+            }
+        });
         const start = Math.max(0, links.indexOf(link));
         const dialog = viewerOf();
         dialog.setAttribute("aria-label", link.getAttribute(ZOOM)?.trim() || "Pictures");
@@ -654,14 +1075,24 @@ function zoomOf(root, main, on) {
                 itemRoleDescriptionMessage: "slide",
                 slideLabelMessage: "{{index}} / {{slidesLength}}",
             },
+            on: {
+                // The gallery behind moves with it — its small pictures, its
+                // dots, its colour too.
+                slideChange: (sw) => {
+                    const to = indexes[sw.activeIndex];
+                    if (!main.destroyed && to !== undefined && to !== main.activeIndex)
+                        main.slideTo(to);
+                },
+            },
         });
         // Closed: the gallery shows the picture last looked at, and a key
         // goes on from its link.
         backTo = (index) => {
-            if (main.destroyed)
+            const to = indexes[index];
+            if (main.destroyed || to === undefined)
                 return;
-            main.slideTo(index, 0);
-            main.slides[index]?.querySelector(`a[${ZOOM}]`)?.focus({ preventScroll: true });
+            main.slideTo(to, 0);
+            main.slides[to]?.querySelector(`a[${ZOOM}]`)?.focus({ preventScroll: true });
         };
     });
 }
@@ -771,7 +1202,7 @@ export function initSlider() {
         });
     };
     motion?.addEventListener("change", motionChange);
-    // cards: across 62rem, Swiper comes on or goes.
+    // cards: across 64rem, Swiper comes on or goes.
     wide?.addEventListener("change", scan);
     scan();
     return () => {

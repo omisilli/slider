@@ -40,9 +40,9 @@ From this package's own address, pinned to a release — an npm release
 never changes, so the page and the code always match:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.0.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.1.0/index.css" />
 <script type="module">
-    import { initSlider } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.0.0/dist/index.js";
+    import { initSlider } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.1.0/dist/index.js";
     initSlider();
 </script>
 ```
@@ -78,9 +78,68 @@ Swiper's docs write them — and the controls beside it:
 
 One slide across: a picture filling it, whatever else is in the slide
 over it, in the middle. On a phone the slide is `--pg-slider-ratio` in
-shape (16 / 9); from 62rem on, `--pg-slider-height` tall (500px —
+shape (16 / 9); from 64rem on, `--pg-slider-height` tall (500px —
 `100svh` for a whole screen). A veil over the picture
 (`--pg-slider-shade`) keeps the line on it readable.
+
+#### With small pictures, a picture for each screen
+
+```html
+<section data-pg-slider="banner" data-pg-slider-effect="fade" data-pg-slider-autoplay="5000" data-pg-slider-loop>
+    <div class="swiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide">
+                <div class="pg-imageGroup">
+                    <picture>
+                        <source media="(min-width: 64rem)"
+                                srcset="wide-1-960.jpg 960w, wide-1-1920.jpg 1920w"
+                                sizes="64rem" width="1920" height="585" />
+                        <img src="phone-1-750.jpg"
+                             srcset="phone-1-375.jpg 375w, phone-1-750.jpg 750w"
+                             sizes="100vw" width="750" height="600" alt="…" />
+                    </picture>
+                </div>
+            </div>
+            <!-- more slides -->
+        </div>
+        <button type="button" data-pg-slider-prev aria-label="Previous slide"></button>
+        <button type="button" data-pg-slider-next aria-label="Next slide"></button>
+        <div data-pg-slider-dots="bullets"></div>
+        <button type="button" data-pg-slider-toggle aria-label="Pause the slides">…</button>
+    </div>
+    <div class="swiper" data-pg-slider-thumbs>
+        <div class="swiper-wrapper">
+            <div class="swiper-slide"><div class="pg-imageGroup"><img src="thumb-1.jpg" alt="" width="130" height="130" loading="lazy" /></div></div>
+            <!-- a small picture a slide, in the same order -->
+        </div>
+    </div>
+</section>
+```
+
+```css
+.banner { --pg-slider-ratio: 5 / 4; }
+@media (min-width: 64rem) {
+    .banner { --pg-slider-ratio: 1920 / 585; --pg-slider-height: auto; }
+}
+```
+
+- **The small pictures** — a second `.swiper`, `data-pg-slider-thumbs`.
+  From 64rem on they sit under the banner, round, `--pg-slider-thumb`
+  wide (4.0625rem); a short row stays in the middle. The mouse passing
+  over one shows its slide — no press needed; a bar
+  (`--pg-slider-accent`) marks the one in sight, and the dots step
+  aside. On a phone they are hidden: the dots and a finger do it. The
+  arrows and the dots go in the big `.swiper`, so they sit on the
+  picture and not on the row under it.
+- **A picture for each screen** — a wide screen and a phone often want
+  another crop, not the same picture smaller: `<picture>`, a `<source
+  media>` for the wide one, the `<img>` the phone's (mobile first). Each
+  gives sizes for the browser to choose from (`srcset` + `sizes`), and
+  `width` / `height` on both, so the box holds its shape before the
+  picture comes. Only the one for the screen is fetched.
+- **The box keeps the picture's shape** — `--pg-slider-ratio` per screen;
+  `--pg-slider-height: auto` from 64rem on lets the ratio hold there too,
+  instead of a fixed height.
 
 ### backdrop
 
@@ -129,7 +188,7 @@ The words beside the pictures:
 ```
 
 On a phone the picture comes first and the words under it; the arrows
-sit at the picture's sides, the dots at its foot. From 62rem on, the
+sit at the picture's sides, the dots at its foot. From 64rem on, the
 words are at the left (two parts of five), the pictures at the right
 (three), and the controls in a row under the words, coloured
 `--pg-slider-accent`. One set of controls, moved by CSS. The picture is
@@ -160,11 +219,11 @@ A row of cards, a part of the next one showing:
 </section>
 ```
 
-From 62rem on Swiper moves them, one card a press: 5.5 across, 6.5 from
-75rem, 7.5 from 87.5rem, 8 from 120rem (`--pg-slider-cards`). The arrows
+From 64rem on Swiper moves them, one card a press: 5.5 across, 6.5 from
+80rem, 8 from 96rem (`--pg-slider-cards`). The arrows
 go wherever they are in the root; at the ends they fade. A card wholly
 past the start is hidden, so its sliver in the padding does not show.
-Under 62rem Swiper is off — the row is the browser's own sideways
+Under 64rem Swiper is off — the row is the browser's own sideways
 scroll, the arrows hidden — and it comes back as the screen widens.
 A card is a square (`--pg-slider-ratio`); whatever else is in it, or in
 the one link that fills it, sits over the picture.
@@ -185,7 +244,7 @@ mouse — a store's rows:
 </section>
 ```
 
-4 across, 5 from 75rem, 6 from 87.5rem, 23px between; under 62rem the
+4 across, 5 from 80rem, 6 from 96rem, 23px between; under 64rem the
 browser's own scroll, a card 75vw, 60vw, then 40vw wide. The name sits at
 the foot, over a veil dark only there. Arrows put in the `.swiper` —
 with either kind of row — sit round over the row's ends, and with a
@@ -215,12 +274,18 @@ Every `.swiper` in `data-pg-slider-columns` is a column; there may be
 more than two. One clock moves them all at the same moment, so they
 stay in step however often they are held and let go; one toggle holds
 them. A thin line runs above and below (`--pg-slider-line`): the
-columns' own on a phone, across the words too from 62rem on. They move only by themselves:
+columns' own on a phone, across the words too from 64rem on. They move only by themselves:
 a finger, the wheel and the arrow keys stay the page's, to scroll past,
 and the mouse over them does not hold them.
 On a phone the columns come first, side by side, each picture as wide
-as its column and `--pg-slider-tile` tall; from 62rem on, the words are
+as its column and `--pg-slider-tile` tall; from 64rem on, the words are
 at the left and every picture a square of `--pg-slider-tile`.
+
+Round and round with few pictures: Swiper's loop copies nothing — it
+carries pictures from one end to the other, so it needs those in sight
+and half as many again. With too few, the package copies the column's
+pictures, whole rounds, before Swiper starts; the copies are hidden from
+screen readers and the Tab key, and go with the slider.
 
 ### hero
 
@@ -261,7 +326,7 @@ A whole screen of pictures and videos, and the words over them:
 pictures move and follows a finger too (Swiper's controller), and what
 carries `data-swiper-parallax` drifts as they change. Only the words in
 sight can be read aloud or reached by a key. On a phone they sit at the
-foot in the middle, above the dots; from 62rem at the bottom left. A
+foot in the middle, above the dots; from 64rem at the bottom left. A
 picture slowly comes closer while it is in sight. The words drift past
 their box as they change: only the screen's edge cuts them. Moved by
 `-150%` of their width, as above, the leaving and the coming words
@@ -272,7 +337,7 @@ screen and the tab do.
 ### gallery
 
 A product's pictures: the big one, the small ones under it, and buttons
-that leave one colour.
+that go to a colour — or leave only it.
 
 ```html
 <article data-pg-slider="gallery" data-pg-slider-close="Close">
@@ -303,28 +368,144 @@ that leave one colour.
 ```
 
 - **The small pictures** — a second `.swiper`, `data-pg-slider-thumbs`, a
-  slide for each big one, in the same order. Pressed, it shows its own;
-  the one in sight is ringed in `--pg-slider-accent` and kept in view. A
-  screen reader and a key have the dots and the arrows for the same.
-- **The filter** — a button with `data-pg-slider-filter="black"` leaves
-  only the slides with `data-pg-slider-tag="black"` (a slide may carry
-  more than one, spaces between), and their small pictures; `=""` brings
-  them all back. The dots count only those in sight. The button pressed
-  at the start (`aria-pressed="true"`) is shown from the start; a kind
-  with no picture shows them all, never an empty gallery. What is in a
-  button — a swatch, a picture — is the site's; a ring goes round it.
+  slide for each big one, in the same order. Pressed, it shows its own —
+  with a mouse, passing over it is enough. The one in sight is ringed in
+  `--pg-slider-accent` and comes to the row's middle; near the row's ends
+  the row stops at its end. A screen reader and a key have the dots and
+  the arrows for the same.
+- **The colours** — a button with `data-pg-slider-filter="black"` goes
+  to the nearest slide with `data-pg-slider-tag="black"` (a slide may
+  carry more than one, spaces between; of two as near, the one ahead);
+  `=""` goes to the first. The button of the slide in sight is the
+  pressed one (`aria-pressed`): moving on to a tan picture presses tan.
+  A button pressed at the start goes to its slide from the start. What is
+  in a button — a swatch, a picture — is the site's; a ring goes round
+  it.
+- **Only one colour** — `data-pg-slider-filter-mode="only"` on the root:
+  a button leaves only its slides, and their small pictures; `=""`
+  brings them all back. The dots count only those in sight. The button
+  pressed at the start is shown from the start; a kind with no picture
+  shows them all, never an empty gallery.
 - **Whole** — a link with `data-pg-slider-zoom` opens its `href`, and the
   others in sight, in a dialog: a finger, the arrows and the keys move it;
   the button, `Esc` or a press beside the picture close it. Its name is
   the attribute's value; the close button's is
   `data-pg-slider-close` on the root (`Close`), the arrows' are the
   gallery's own. The page stays still under it, with Lenis too, and the
-  sliders behind do not hear the keys. Closed, the gallery shows the
-  picture last looked at, and a key goes on from its link.
+  sliders behind do not hear the keys. The gallery behind moves with it —
+  its small pictures, its dots and its colour follow the picture in the
+  dialog. Closed, a key goes on from the link of the picture last looked
+  at.
 
-Below 62rem the arrows sit on the picture and the dots are white; from
-62rem the small pictures do the arrows' work and the dots sit on a pill.
+Below 64rem the arrows sit on the picture and the dots are white; from
+64rem the small pictures do the arrows' work and the dots sit on a pill.
 A gallery is never round: `data-pg-slider-loop` is left out.
+
+### variants
+
+A product card, its colours under it — a shop's list, many cards on a
+page:
+
+```html
+<article data-pg-slider="variants">
+    <div class="swiper">
+        <div class="swiper-wrapper">
+            <!-- every colour's photos, each slide tagged with its colour -->
+            <div class="swiper-slide" data-pg-slider-tag="red"><a class="pg-imageGroup" href="/red"><img src="red-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+            <div class="swiper-slide" data-pg-slider-tag="red"><a class="pg-imageGroup" href="/red"><img src="red-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+            <div class="swiper-slide" data-pg-slider-tag="steel"><a class="pg-imageGroup" href="/steel"><img src="steel-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+        </div>
+        <div data-pg-slider-dots="bullets"></div>
+    </div>
+    <div class="swiper" data-pg-slider-swatches role="group" aria-label="Colour">
+        <div class="swiper-wrapper">
+            <button class="swiper-slide" type="button" data-pg-slider-filter="red" aria-pressed="true" aria-label="Red">
+                <span class="pg-imageGroup"><img src="red-small.jpg" alt="" width="88" height="88" loading="lazy" /></span>
+            </button>
+            <button class="swiper-slide" type="button" data-pg-slider-filter="steel" aria-pressed="false" aria-label="Steel">…</button>
+        </div>
+    </div>
+    <p data-pg-slider-tag="red">L52004750 · 99.000 TL</p>
+    <p data-pg-slider-tag="steel">L52005797 · 441.000 TL</p>
+</article>
+```
+
+- **The colours** — a second `.swiper`, `data-pg-slider-swatches`, a
+  button a colour (`data-pg-slider-filter`). The one pressed —
+  `aria-pressed="true"` in the markup, the first at the start — leaves
+  only its photos. The row stays under the mouse: a colour wholly in
+  sight does not move it, even with the room beside it under an arrow;
+  one half out of sight, or under an arrow, comes just whole and stays
+  under the mouse. While there are more colours that way and the mouse
+  is on the card, an arrow sits at each end, as big as a colour, in a box of its own
+  (`--pg-slider-ground`, white), a clean edge and its shadow over the
+  colours. The mouse on it goes along a colour at a time, on and on while
+  it stays — no press needed; a press goes one more. For the mouse only —
+  a key goes through the colours, each coming whole, and a finger drags
+  the row. No press needed; only a press changes the colour,
+  and as the mouse leaves the pressed one comes back into sight. A finger
+  drags the row.
+- **What goes with a colour** — anything else in the card with a
+  `data-pg-slider-tag` (a code, a price, a link) shows only while its
+  colour is pressed.
+- **The photos** — `--pg-slider-ratio` (4 / 5), the product whole in its
+  box (`object-fit: contain`). The mouse moving across them goes through
+  them — its place across them is the photo's — and back to the first as
+  it leaves; a finger swipes. The dots are bars along their foot: on a
+  phone always, with a mouse while it is over the card.
+- **Many on a page** — the arrow keys stay the page's, and a mouse
+  never drags the photos: it goes through them by moving. Never round:
+  no loop. The grid of cards is the site's.
+
+#### With sizes, colours as dots
+
+```html
+<article data-pg-slider="variants">
+    <div class="swiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="/pant?color=black"><img src="black-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+            <div class="swiper-slide" data-pg-slider-tag="pink"><a class="pg-imageGroup" href="/pant?color=pink"><img src="pink-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+        </div>
+        <div data-pg-slider-dots="bullets"></div>
+        <!-- a colour's sizes, tagged with the colour, inside the photos' .swiper -->
+        <div data-pg-slider-sizes data-pg-slider-tag="black">
+            <p>Pick a size</p>
+            <a href="/pant?color=black&size=s" aria-label="Pant, Black, size S">S</a>
+            <a href="/pant?color=black&size=m" aria-label="Pant, Black, size M">M</a>
+            <span aria-disabled="true">L<span class="sr-only">, sold out</span></span>
+        </div>
+        <div data-pg-slider-sizes data-pg-slider-tag="pink">…</div>
+    </div>
+    <a href="/pant">Lily Fleece Lounge Pant</a>
+    <div class="swiper" data-pg-slider-swatches role="group" aria-label="Colour">
+        <div class="swiper-wrapper">
+            <button class="swiper-slide" type="button" data-pg-slider-filter="black" aria-pressed="true" aria-label="Black"><span style="--pg-slider-colour: #141414"></span></button>
+            <button class="swiper-slide" type="button" data-pg-slider-filter="pink" aria-pressed="false" aria-label="Pink"><span style="--pg-slider-colour: #e7a1c4"></span></button>
+        </div>
+    </div>
+</article>
+```
+
+- **A colour as a dot** — in its button a `<span>` with
+  `--pg-slider-colour` instead of a small photo: round, the pressed one
+  ringed in `--pg-slider-accent`.
+- **The sizes** — `data-pg-slider-sizes`, one for each colour, tagged
+  like its photos: only the pressed colour's show. Each size is a link
+  to the product in that colour and size — the site's page picks it up.
+  A size sold out is a `<span aria-disabled="true">`: faded, a line
+  across it, no link. A child that is neither (a heading) takes a line
+  of its own.
+- **A few colours, then "+N"** — `data-pg-slider-more="4"` on the
+  colours' `.swiper`: four show and a "+N" button after them. Pressed,
+  the rest show, the row growing down a line instead of along, and the
+  button goes — no closing. The colour pressed at the start always
+  shows. The row is no Swiper then: it wraps. A screen reader hears
+  "10 more colours" — `data-pg-slider-more-label="{n} renk daha"` for
+  other words.
+- **Where** — with a mouse over the photos' foot, on
+  `--pg-slider-panel`, while the mouse is on the card or a key is in it;
+  the mouse over them leaves the photo in sight. On a phone under the
+  photos, always. The dots go to the photos' top.
 
 ### Videos, in any type
 
@@ -340,6 +521,24 @@ it plays.
 the one in sight the time to the next drawn as it goes; the others dim,
 as Swiper's own — it stops when
 the slider holds. Without autoplay the ring is whole.
+
+## Across the page, the inside contained
+
+A wide slider can sit three ways — the page's part is the first two, the
+package's the third:
+
+- **In the page:** in the site's own column.
+- **Full bleed:** across the whole width — on the site, for instance
+  `margin-inline: calc(50% - 50vw)`.
+- **Full bleed, contained:** the same, with `data-pg-slider-contain` on
+  the root — or on a band round a few, as two rows of cards. The pictures
+  go on to the edges; what sits on them stays in a middle
+  `--pg-slider-contain` wide (`120rem` — 1920px): banner and backdrop
+  their arrows and toggle, hero its words and toggle, cards their row,
+  side and columns their words (the pictures go on to the edge). Below
+  that width nothing moves; above it `--pg-slider-side` is the room at
+  each side — a page's own part in the root, a row's title, lines up with
+  `padding-inline: calc(var(--pg-slider-edge) + var(--pg-slider-side, 0px))`.
 
 ## From one slide to the next
 
@@ -383,7 +582,7 @@ number ("Go to slide {{index}}").
 
 | Attribute | On | What it does |
 | --- | --- | --- |
-| `data-pg-slider` | the root | The type: `banner`, `backdrop`, `side`, `cards`, `columns`, `hero`, `gallery` |
+| `data-pg-slider` | the root | The type: `banner`, `backdrop`, `side`, `cards`, `columns`, `hero`, `gallery`, `variants` |
 | `data-pg-slider-autoplay` | the root | ms on each slide; none: it waits for a hand |
 | `data-pg-slider-loop` | the root | Round and round |
 | `data-pg-slider-speed` | the root | ms a move takes (600; 0 with reduced motion) |
@@ -395,36 +594,53 @@ number ("Go to slide {{index}}").
 | `data-pg-slider-prev`, `-next` | a button | Back, on; empty, the package draws an arrow |
 | `data-pg-slider-dots` | an element | A dot a slide · `dynamic` a few, the rest smaller · `progress` a bar · `fraction` 2 / 5 · `rings` the time to the next drawn round |
 | `data-pg-slider-toggle` | a button | Holds and goes on |
-| `data-pg-slider-ready` | the root | Written once Swiper is on (cards: from 62rem only) |
+| `data-pg-slider-ready` | the root | Written once Swiper is on (cards: from 64rem only) |
 | `data-pg-slider-out` | a slide | cards: written on one wholly past the start, hidden |
 | `data-pg-slider-text` | a `.swiper` | hero: the words, moving with the pictures |
-| `data-pg-slider-thumbs` | a `.swiper` | gallery: the small pictures, a slide for each big one |
-| `data-pg-slider-filter` | a button | gallery: leaves the slides of its kind · `""` all |
-| `data-pg-slider-tag` | a slide | gallery: its kinds, spaces between |
+| `data-pg-slider-thumbs` | a `.swiper` | banner, gallery: the small pictures, a slide for each big one |
+| `data-pg-slider-filter` | a button | gallery: goes to the nearest slide of its kind · `""` the first · variants: a colour, leaving only its slides |
+| `data-pg-slider-swatches` | a `.swiper` | variants: the row of colour buttons |
+| `data-pg-slider-more` | the colours' `.swiper` | variants: how many colours show at first; a "+N" shows the rest, a line down |
+| `data-pg-slider-more-label` | the colours' `.swiper` | variants: the "+N" button's words for a screen reader, `{n}` the count (`{n} more colours`) |
+| `data-pg-slider-sizes` | an element in the photos' `.swiper` | variants: a colour's sizes — tag it with the colour; links, a sold out one `aria-disabled="true"` |
+| `data-pg-slider-filter-mode` | the root | gallery: `go` (default) · `only` — a button leaves only its kind's slides, `""` all |
+| `data-pg-slider-tag` | a slide | gallery, variants: its kinds, spaces between · variants: on anything else in the card too, shown only for its colour |
 | `data-pg-slider-zoom` | a link on a slide | gallery: opens its `href` whole; the value names the dialog |
 | `data-pg-slider-close` | the root | gallery: the dialog's close button's name (`Close`) |
 | `data-pg-slider-grow` | the root | cards: whole 16 / 9 cards that grow under the mouse |
+| `data-pg-slider-contain` | the root, or a band round a few | Across the page, the inside in a middle `--pg-slider-contain` wide |
 
 ## CSS
 
+Screen widths are Tailwind's — `sm` 40rem, `md` 48rem, `lg` 64rem, `xl`
+80rem, `2xl` 96rem — mobile first, with `min-width`.
+
 | Variable | Default | |
 | --- | --- | --- |
-| `--pg-slider-ratio` | `16 / 9` · cards `1` · gallery `2 / 3` | banner: the slide's shape on a phone · side, cards, gallery: always |
-| `--pg-slider-thumb` | `6.25rem` | gallery: a small picture's width |
-| `--pg-slider-height` | `500px` · hero `100svh` | banner: its height from 62rem on · hero: always · columns: theirs (`465px`; `555px` from 62rem) |
+| `--pg-slider-ratio` | `16 / 9` · cards `1` · gallery `2 / 3` · variants `4 / 5` | banner: the slide's shape on a phone, and from 64rem with `--pg-slider-height: auto` · side, cards, gallery, variants: always |
+| `--pg-slider-thumb` | banner `4.0625rem` · gallery `6.25rem` | banner, gallery: a small picture's width |
+| `--pg-slider-swatch` | `2.75rem` | variants: a colour's width |
+| `--pg-slider-colour` | `currentColor` | variants: a colour dot's colour, on the span in its button |
+| `--pg-slider-panel` | `rgb(255 255 255 / 0.95)` | variants: the ground of the sizes over the photos |
+| `--pg-slider-ground` | `#fff` | variants: the ground of the row's arrows |
+| `--pg-slider-step-colour` | `#000` | variants: the chevron of the row's arrows, on their ground |
+| `--pg-slider-step-shadow` | `rgb(0 0 0 / 0.22)` | variants: the shadow of the row's arrows, over the colours |
+| `--pg-slider-viewer-shade` | `rgb(30 30 30 / 0.87)` | gallery: the dialog's ground — the gallery moving behind shows through. The dialog is on `<body>`: set it on `:root` |
+| `--pg-slider-height` | `500px` · hero `100svh` | banner: its height from 64rem on (`auto`: by `--pg-slider-ratio`) · hero: always · columns: theirs (`465px`; `555px` from 64rem) |
 | `--pg-slider-min` | `0` | backdrop: the least height |
-| `--pg-slider-accent` | `currentColor` · cards `#18181b` · gallery `#de0404` | side, from 62rem: the controls under the words · cards: the arrows · gallery: the rings and the dot in sight |
-| `--pg-slider-cards` | `5.5` · `6.5` · `7.5` · `8` | cards, from 62rem: how many across |
-| `--pg-slider-card` | `60vw` · `37vw` · `25vw` · `20vw` | cards, under 62rem: one card's width |
-| `--pg-slider-edge` | `15px` · `28px` from 62rem | cards: the room at the row's ends |
+| `--pg-slider-accent` | `currentColor` · cards `#18181b` · gallery `#de0404` | side, from 64rem: the controls under the words · banner: the bar under the small picture in sight · cards: the arrows · gallery: the rings and the dot in sight · variants: the bars and the pressed colour |
+| `--pg-slider-cards` | `5.5` · `6.5` · `8` | cards, from 64rem: how many across |
+| `--pg-slider-card` | `37vw` · `25vw` · `20vw` | cards, under 64rem: one card's width |
+| `--pg-slider-edge` | `15px` · `28px` from 64rem | cards: the room at the row's ends |
 | `--pg-slider-shade-hover` | `rgb(0 0 0 / 0.2)` | cards: the veil under the mouse |
 | `--pg-slider-line` | `rgb(128 128 128 / 0.3)` | columns: the line above and below them; `transparent` for none |
-| `--pg-slider-tile` | `13.125rem` | columns: a picture's height on a phone, its side from 62rem on |
-| `--pg-slider-column-gap` | `1rem` · `2.8rem` from 62rem | columns: between the columns |
-| `--pg-slider-space` | `0` · cards `15px`, `20px`, `28px` · columns `15px`, `45px` from 62rem | On a `.swiper`: the room between its slides, in px |
+| `--pg-slider-tile` | `13.125rem` | columns: a picture's height on a phone, its side from 64rem on |
+| `--pg-slider-column-gap` | `1rem` · `2.8rem` from 64rem | columns: between the columns |
+| `--pg-slider-space` | `0` · cards `15px`, `20px`, `28px` · columns `15px`, `45px` from 64rem | On a `.swiper`: the room between its slides, in px |
 | `--pg-slider-shade` | `rgb(0 0 0 / 0.25)` · cards `0.5` · columns `0.3` · hero two bands | The veil over the picture — hero: a soft band from the top, for a header laid over it, and dark at the foot |
 | `--pg-slider-control` | `#fff` | Arrows, dots, toggle |
-| `--pg-slider-inset` | `1rem` · `1.75rem` from 62rem | Their distance from the edges |
+| `--pg-slider-inset` | `1rem` · `1.75rem` from 64rem | Their distance from the edges |
+| `--pg-slider-contain` | `120rem` | With `data-pg-slider-contain`: the widest the inside gets; `--pg-slider-side` is what it leaves at each side |
 
 ## From code
 
@@ -436,10 +652,53 @@ number ("Go to slide {{index}}").
 | `pauseSlider(el)`, `playSlider(el)` | Hold, go on |
 | `Swiper`, `SWIPER_VERSION` | The Swiper inside, and its version |
 
+## React (Next)
+
+```tsx
+"use client";
+
+import { useEffect } from "react";
+import { initSlider } from "@plusguard/slider";
+
+export function SliderInit() {
+    useEffect(() => initSlider(), []);
+    return null;
+}
+```
+
+Mount it once, high in the tree: it starts every slider, those rendered
+later too, and destroys one taken away. If `initSlider` is called again
+before the first cleanup runs (React remounting in development), only the
+newest call answers.
+
+Swiper moves the slides it is given — looping, from one end to the other;
+a gallery's colours take some out and put them back. So React must not
+add, take away or reorder slides afterwards. What a slide holds can
+change freely; for other slides, or another setting read at the start
+(dots, loop, autoplay, effect), give the root a key made of them — a new
+key is a new slider, built afresh:
+
+```tsx
+<div key={JSON.stringify([slides.map((s) => s.src), dots, loop])} data-pg-slider="banner" data-pg-slider-loop={loop ? "" : undefined}>
+```
+
+`data-pg-slider-paused` is a prop like any other. The toggle writes it
+too, unseen by React — React writes it again only when the prop changes.
+The gallery's dialog is built on `<body>`, outside React's markup. See
+[`examples/react/Example.tsx`](examples/react/Example.tsx).
+
 ## Example
 
 [`examples/static/index.html`](examples/static/index.html) — every type on
-one page, with Lenis and without.
+one page, with Lenis and without; each wide one with a Width switch —
+in the page, full bleed, full bleed with the inside contained.
+
+- [`examples/react/Example.tsx`](examples/react/Example.tsx) — the static
+  example as components for Next (App Router): the start for the root
+  layout, then a component a type — `Banner` (its dots, loop and autoplay
+  as props), `Backdrop`, `Side`, `Columns`, `CardRow`, `GrowingCards`,
+  `Hero`, `Gallery` — each keyed by its slides; the wide ones take
+  `contain`.
 
 ## License
 

@@ -8,7 +8,7 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>slider — example</title>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.1.0/index.css" />
         <style>
             :root {
                 --bg: #f6f6f4;
@@ -125,6 +125,12 @@
             [data-pg-slider-toggle][aria-pressed="true"] .play {
                 display: block;
             }
+            /* Width, a switch on the wide ones: across the whole page — and
+               with data-pg-slider-contain, the inside in a middle 120rem. */
+            .bleed {
+                margin-inline: calc(50% - 50vw);
+                border-radius: 0;
+            }
             .switches {
                 display: grid;
                 gap: 0.6rem;
@@ -193,7 +199,7 @@
             .salon [data-pg-slider-dots] .swiper-pagination-progressbar-fill {
                 background: var(--gold);
             }
-            @media (min-width: 75rem) {
+            @media (min-width: 80rem) {
                 .salon [data-pg-slider-content] {
                     padding: 8.75rem 1.75rem;
                 }
@@ -207,7 +213,7 @@
                 }
             }
             /* 3 · The side slider: rose controls, a rounded picture with a
-               soft shadow from 62rem on. */
+               soft shadow from 64rem on. */
             .roses {
                 --pg-slider-accent: #e89ea4;
             }
@@ -227,7 +233,7 @@
             .roses > .swiper {
                 border-radius: 0.75rem;
             }
-            @media (min-width: 62rem) {
+            @media (min-width: 64rem) {
                 .roses > .swiper {
                     border-radius: 2.2rem;
                     box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.3);
@@ -281,7 +287,6 @@
             }
             /* 5 · The cards: across the whole page, as in a shop's row. */
             .shelf {
-                margin-inline: calc(50% - 50vw);
                 --pg-slider-accent: var(--red);
             }
             .shelf .head {
@@ -290,7 +295,7 @@
                 justify-content: space-between;
                 gap: 1rem;
                 margin-bottom: 1rem;
-                padding-inline: var(--pg-slider-edge);
+                padding-inline: calc(var(--pg-slider-edge) + var(--pg-slider-side, 0px));
             }
             .shelf h2 {
                 margin: 0;
@@ -321,7 +326,7 @@
                 font-size: clamp(1rem, 2vw, 1.5rem);
                 text-shadow: 0 0 2px #000;
             }
-            @media (min-width: 62rem) {
+            @media (min-width: 64rem) {
                 .shelf .head {
                     margin-bottom: 2rem;
                 }
@@ -333,7 +338,6 @@
             }
             /* 6 · Cards that grow: a dark band, two rows, as in a store. */
             .arcade {
-                margin-inline: calc(50% - 50vw);
                 padding-block: 1.25rem;
                 background: #120708;
                 color: #fff;
@@ -343,7 +347,7 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 1rem;
-                padding-inline: var(--pg-slider-edge);
+                padding-inline: calc(var(--pg-slider-edge) + var(--pg-slider-side, 0px));
             }
             .arcade h2 {
                 margin: 0;
@@ -368,7 +372,7 @@
                 font-size: clamp(0.875rem, 2vw, 1rem);
             }
             /* The second row: one card fewer across. */
-            @media (min-width: 62rem) {
+            @media (min-width: 64rem) {
                 .arcade {
                     padding-block: 2.5rem;
                 }
@@ -376,12 +380,12 @@
                     --pg-slider-cards: 3;
                 }
             }
-            @media (min-width: 75rem) {
+            @media (min-width: 80rem) {
                 .arcade .devices {
                     --pg-slider-cards: 4;
                 }
             }
-            @media (min-width: 87.5rem) {
+            @media (min-width: 96rem) {
                 .arcade .devices {
                     --pg-slider-cards: 5;
                 }
@@ -393,7 +397,6 @@
             }
             /* 7 · The hero: a whole screen, across the page. */
             .stage {
-                margin-inline: calc(50% - 50vw);
             }
             .stage .kicker {
                 margin: 0 0 0.3rem;
@@ -411,7 +414,7 @@
                 letter-spacing: 0.5px;
                 text-shadow: 0.5px 0.1px 2px rgb(0 0 0 / 0.2);
             }
-            @media (min-width: 62rem) {
+            @media (min-width: 64rem) {
                 .stage h3 {
                     font-size: 1.1875rem;
                 }
@@ -449,7 +452,10 @@
             .product .swatches {
                 display: flex;
                 gap: 0.3125rem;
-                padding-inline: 0.9375rem;
+                /* Room for the focus ring: a row that scrolls clips what
+                   is past its padding. */
+                margin-block: -0.25rem;
+                padding: 0.25rem 0.9375rem;
                 overflow-x: auto;
                 scrollbar-width: none;
             }
@@ -478,7 +484,7 @@
                     padding-inline: 1.25rem;
                 }
             }
-            @media (min-width: 62rem) {
+            @media (min-width: 64rem) {
                 .product .facts {
                     gap: 1.5625rem;
                     padding-block: 1.5625rem;
@@ -519,6 +525,166 @@
             .scheme button[aria-pressed="true"] {
                 color: var(--bg);
                 background: var(--fg);
+            }
+            /* 9 · The banner with small pictures: no veil, white half
+               rounds for arrows at the picture's edges, dashes for dots. */
+            .nursery[data-pg-slider] {
+                --pg-slider-shade: transparent;
+                --pg-slider-ratio: 5 / 4;
+                --pg-slider-accent: var(--fg);
+            }
+            .nursery[data-pg-slider] [data-pg-slider-dots] .swiper-pagination-bullet {
+                width: 0.8125rem;
+                height: 2px;
+                border-radius: 0;
+            }
+            .nursery[data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next]) {
+                display: none;
+            }
+            @media (min-width: 64rem) {
+                .nursery[data-pg-slider] {
+                    --pg-slider-ratio: 1920 / 585;
+                    --pg-slider-height: auto;
+                }
+                .nursery[data-pg-slider] .swiper[data-pg-slider-thumbs] {
+                    border-radius: 0 0 0.375rem 0.375rem;
+                    background: var(--surface);
+                    box-shadow: 0 1px 2px 0 rgb(85 85 85 / 0.5);
+                }
+                .nursery[data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next]) {
+                    display: grid;
+                    align-items: center;
+                    width: 4.375rem;
+                    height: 4.375rem;
+                    /* Not the half's middle: a little towards the page's edge,
+                       where the eye looks for it. */
+                    padding: 0 1.125rem;
+                    border: 1px solid #767676;
+                    border-radius: 50%;
+                    background: #fff;
+                    color: rgb(0 0 0 / 0.8);
+                    box-shadow: -2px 0 1px 0 rgb(0 0 0 / 0.15);
+                }
+                .nursery[data-pg-slider] [data-pg-slider-prev] {
+                    left: calc(var(--pg-slider-side, 0px) - 2.1875rem);
+                    justify-items: end;
+                }
+                .nursery[data-pg-slider] [data-pg-slider-next] {
+                    right: calc(var(--pg-slider-side, 0px) - 2.1875rem);
+                    justify-items: start;
+                }
+                .nursery[data-pg-slider] [data-pg-slider-arrow] {
+                    height: 1rem;
+                }
+            }
+            .nursery[data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next]):active {
+                background: #ddd;
+            }
+            /* 10 · Product cards: two across on a phone, three from 64rem;
+               the photos on white, as a shop shows them. */
+            .watches {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 2rem 0.75rem;
+            }
+            .watch {
+                --pg-slider-accent: var(--fg);
+            }
+            .watch .pg-imageGroup {
+                background: #fff;
+            }
+            .watch .facts {
+                display: grid;
+                gap: 0.25rem;
+                margin-top: 0.75rem;
+            }
+            .watch .facts p {
+                margin: 0;
+            }
+            .watch .brand {
+                font-size: 0.8rem;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+            }
+            .watch .name {
+                color: inherit;
+                text-decoration: none;
+            }
+            .watch .code {
+                color: var(--muted);
+                font-size: 0.85rem;
+            }
+            .watch .price {
+                font-weight: 600;
+            }
+            @media (min-width: 64rem) {
+                .watches {
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    gap: 3rem 1.5rem;
+                }
+            }
+            @media (hover: hover) {
+                .watch .name:hover {
+                    text-decoration: underline;
+                }
+            }
+            /* 11 · Cards with sizes: two across on a phone, three from 64rem;
+               dots for colours. */
+            .outfits {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 2rem 0.75rem;
+            }
+            .outfit {
+                --pg-slider-ratio: 2 / 3;
+                --pg-slider-swatch: 1.75rem;
+                --pg-slider-accent: var(--fg);
+            }
+            .outfit .pg-imageGroup > img {
+                object-fit: cover;
+            }
+            .outfit [data-pg-slider-sizes] p {
+                font-weight: 600;
+            }
+            .outfit .facts {
+                display: grid;
+                gap: 0.25rem;
+                margin-top: 0.75rem;
+            }
+            .outfit .facts p {
+                margin: 0;
+            }
+            .outfit .name {
+                color: inherit;
+                text-decoration: none;
+            }
+            .outfit .price {
+                color: var(--red);
+                font-weight: 600;
+            }
+            .outfit .price s {
+                color: var(--muted);
+                font-weight: 400;
+                font-size: 0.85em;
+            }
+            .sr {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
+            }
+            @media (min-width: 64rem) {
+                .outfits {
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    gap: 3rem 1.25rem;
+                }
+            }
+            @media (hover: hover) {
+                .outfit .name:hover {
+                    text-decoration: underline;
+                }
             }
         </style>
         <script>
@@ -565,6 +731,12 @@
                 </p>
                 <div class="switches">
                     <div class="row">
+                        <span>Width</span>
+                        <a data-key="width-banner" data-value="">in the page</a>
+                        <a data-key="width-banner" data-value="bleed">full bleed</a>
+                        <a data-key="width-banner" data-value="contained">full bleed, contained</a>
+                    </div>
+                    <div class="row">
                         <span>Dots</span>
                         <a data-key="dots" data-value="">dynamic</a>
                         <a data-key="dots" data-value="bullets">every one</a>
@@ -582,7 +754,7 @@
                         <a data-key="loop" data-value="off">stops</a>
                     </div>
                 </div>
-                <div class="banner" id="banner" data-pg-slider="banner" data-pg-slider-autoplay="5000" data-pg-slider-loop>
+                <div class="banner" id="banner" data-width="banner" data-pg-slider="banner" data-pg-slider-autoplay="5000" data-pg-slider-loop>
                     <div class="swiper">
                         <div class="swiper-wrapper">
                             <div class="swiper-slide">
@@ -627,12 +799,18 @@
                 </p>
                 <div class="switches">
                     <div class="row">
+                        <span>Width</span>
+                        <a data-key="width-salon" data-value="">in the page</a>
+                        <a data-key="width-salon" data-value="bleed">full bleed</a>
+                        <a data-key="width-salon" data-value="contained">full bleed, contained</a>
+                    </div>
+                    <div class="row">
                         <span>From one to the next</span>
                         <a data-key="effect" data-value="">slide</a>
                         <a data-key="effect" data-value="fade">fade</a>
                     </div>
                 </div>
-                <div class="salon" id="salon" data-pg-slider="backdrop" data-pg-slider-autoplay="4000" data-pg-slider-loop>
+                <div class="salon" id="salon" data-width="salon" data-pg-slider="backdrop" data-pg-slider-autoplay="4000" data-pg-slider-loop>
                     <div class="swiper">
                         <div class="swiper-wrapper">
                             <div class="swiper-slide">
@@ -678,11 +856,19 @@
                 <p>
                     <code>data-pg-slider="side"</code>: the words in <code>data-pg-slider-content</code>, the
                     controls in <code>data-pg-slider-controls</code>. On a phone the picture comes first, the
-                    arrows and dots over it; from 62rem on, the words sit at the left with the controls in a row
+                    arrows and dots over it; from 64rem on, the words sit at the left with the controls in a row
                     under them — one set of controls, moved by CSS. <code>--pg-slider-accent</code> colours them
                     there.
                 </p>
-                <div class="roses" data-pg-slider="side" data-pg-slider-autoplay="5000" data-pg-slider-loop>
+                                <div class="switches">
+                    <div class="row">
+                        <span>Width</span>
+                        <a data-key="width-roses" data-value="">in the page</a>
+                        <a data-key="width-roses" data-value="bleed">full bleed</a>
+                        <a data-key="width-roses" data-value="contained">full bleed, contained</a>
+                    </div>
+                </div>
+                <div class="roses" data-width="roses" data-pg-slider="side" data-pg-slider-autoplay="5000" data-pg-slider-loop>
                     <div data-pg-slider-content>
                         <h2>Our contribution to renewable energy, sustainable production and quality products</h2>
                         <p>
@@ -725,7 +911,15 @@
                     its middle, the next up with one, and so on; one clock moves them together, one toggle holds them. They move only by themselves — a finger,
                     the wheel and the arrow keys stay the page's, to scroll past them.
                 </p>
-                <div class="flow" data-pg-slider="columns" data-pg-slider-autoplay="1000" data-pg-slider-speed="1500" data-pg-slider-loop>
+                                <div class="switches">
+                    <div class="row">
+                        <span>Width</span>
+                        <a data-key="width-flow" data-value="">in the page</a>
+                        <a data-key="width-flow" data-value="bleed">full bleed</a>
+                        <a data-key="width-flow" data-value="contained">full bleed, contained</a>
+                    </div>
+                </div>
+                <div class="flow" data-width="flow" data-pg-slider="columns" data-pg-slider-autoplay="1000" data-pg-slider-speed="1500" data-pg-slider-loop>
                     <div data-pg-slider-content>
                         <h2>More info</h2>
                         <p>Every building in these pictures went up with our glass, our steel and our people — from the first drawing to the last pane.</p>
@@ -777,12 +971,20 @@
                 <p class="label">5 · Cards</p>
                 <h2>A row of cards</h2>
                 <p>
-                    <code>data-pg-slider="cards"</code>: from 62rem on Swiper moves them, 5.5 across and more as the
+                    <code>data-pg-slider="cards"</code>: from 64rem on Swiper moves them, 5.5 across and more as the
                     screen grows (<code>--pg-slider-cards</code>); a card wholly past the start is hidden so the row
-                    starts clean. Under 62rem Swiper is off: the row is the browser's own sideways scroll and the
+                    starts clean. Under 64rem Swiper is off: the row is the browser's own sideways scroll and the
                     arrows go.
                 </p>
-                <div class="shelf" data-pg-slider="cards">
+                                <div class="switches">
+                    <div class="row">
+                        <span>Width</span>
+                        <a data-key="width-shelf" data-value="page">in the page</a>
+                        <a data-key="width-shelf" data-value="">full bleed</a>
+                        <a data-key="width-shelf" data-value="contained">full bleed, contained</a>
+                    </div>
+                </div>
+                <div class="shelf bleed" data-width="shelf" data-width-default="bleed" data-pg-slider="cards">
                     <div class="head">
                         <h2>Card items</h2>
                         <div class="tools">
@@ -886,9 +1088,17 @@
                     <code>data-pg-slider="cards"</code> with <code>data-pg-slider-grow</code>: whole 16 / 9 cards,
                     4 · 5 · 6 across as the screen grows (the second row one fewer, by <code>--pg-slider-cards</code>);
                     one grows under the mouse. The arrows are in the <code>.swiper</code>, so they sit over the row's
-                    ends and come with the mouse. Under 62rem, as the row above: the browser's own scroll.
+                    ends and come with the mouse. Under 64rem, as the row above: the browser's own scroll.
                 </p>
-                <div class="arcade">
+                                <div class="switches">
+                    <div class="row">
+                        <span>Width</span>
+                        <a data-key="width-arcade" data-value="page">in the page</a>
+                        <a data-key="width-arcade" data-value="">full bleed</a>
+                        <a data-key="width-arcade" data-value="contained">full bleed, contained</a>
+                    </div>
+                </div>
+                <div class="arcade bleed" data-width="arcade" data-width-default="bleed">
                     <div class="apps" data-pg-slider="cards" data-pg-slider-grow>
                         <div class="head">
                             <h2>Applications</h2>
@@ -1030,7 +1240,15 @@
                     sight, and waits on its poster when held, off screen or with reduced motion; a picture slowly comes
                     closer. <code>data-pg-slider-dots="rings"</code> draws the time to the next slide.
                 </p>
-                <div class="stage" data-pg-slider="hero" data-pg-slider-autoplay="10000" data-pg-slider-speed="1500" data-pg-slider-loop>
+                                <div class="switches">
+                    <div class="row">
+                        <span>Width</span>
+                        <a data-key="width-stage" data-value="page">in the page</a>
+                        <a data-key="width-stage" data-value="">full bleed</a>
+                        <a data-key="width-stage" data-value="contained">full bleed, contained</a>
+                    </div>
+                </div>
+                <div class="stage bleed" data-width="stage" data-width-default="bleed" data-pg-slider="hero" data-pg-slider-autoplay="10000" data-pg-slider-speed="1500" data-pg-slider-loop>
                     <div class="swiper">
                         <div class="swiper-wrapper">
                         <div class="swiper-slide">
@@ -1107,12 +1325,22 @@
                 <h2>A product's pictures, filtered by colour</h2>
                 <p>
                     <code>data-pg-slider="gallery"</code>: the big picture, and under it a second
-                    <code>.swiper</code> — <code>data-pg-slider-thumbs</code> — of small ones, pressed to show theirs.
-                    A round button, <code>data-pg-slider-filter="black"</code>, leaves only the slides with
-                    <code>data-pg-slider-tag="black"</code>; the dots count only those. A picture with
-                    <code>data-pg-slider-zoom</code> opens whole in a dialog, the page still under it.
+                    <code>.swiper</code> — <code>data-pg-slider-thumbs</code> — of small ones, pressed to show theirs;
+                    with a mouse, passing over one is enough. The one in sight comes to the row's middle, as far as the
+                    row goes. A round button, <code>data-pg-slider-filter="black"</code>, goes to the nearest slide
+                    with <code>data-pg-slider-tag="black"</code>, and the button of the slide in sight is the pressed
+                    one. With <code>data-pg-slider-filter-mode="only"</code> it leaves only those slides instead; the
+                    dots count only them. A picture with <code>data-pg-slider-zoom</code> opens whole in a dialog, the
+                    page still under it.
                 </p>
-                <article class="product" data-pg-slider="gallery" data-pg-slider-close="Close">
+                <div class="switches">
+                    <div class="row">
+                        <span>A colour pressed</span>
+                        <a data-key="filter" data-value="">goes to its picture</a>
+                        <a data-key="filter" data-value="only">leaves only its pictures</a>
+                    </div>
+                </div>
+                <article class="product" id="product" data-pg-slider="gallery" data-pg-slider-close="Close">
                     <div class="pictures">
                         <div class="swiper">
                             <div class="swiper-wrapper">
@@ -1158,7 +1386,7 @@
                         <h3>Sheer knee-highs</h3>
                         <p>
                             Fine and soft, with a band that stays where it is put — black, nude or tan, in packs of
-                            three. Pick a colour: only its pictures stay, small and large.
+                            three. Pick a colour to see its pictures.
                         </p>
                         <div class="swatches" role="group" aria-label="Colour">
                             <button type="button" data-pg-slider-filter="" aria-pressed="true" aria-label="All colours"><span class="pg-imageGroup"><img src="media/swatch-all.jpg" alt="" width="160" height="107" loading="lazy" /></span></button>
@@ -1169,10 +1397,713 @@
                     </div>
                 </article>
             </section>
+
+            <!-- 9 · The banner with small pictures -->
+            <section>
+                <p class="label">9 · Banner with small pictures</p>
+                <h2>A picture for each screen, the small ones under it</h2>
+                <p>
+                    A <code>data-pg-slider="banner"</code> with a second <code>.swiper</code> —
+                    <code>data-pg-slider-thumbs</code>, a small picture a slide, in the same order. From 64rem on they
+                    sit under it, round; the mouse passing over one shows its slide, a bar marks the one in sight, and
+                    the dots step aside. On a phone: the dots. The arrows and dots go in the big
+                    <code>.swiper</code>, so they sit on the picture.
+                </p>
+                <p>
+                    Each slide is a <code>&lt;picture&gt;</code>: a 5 / 4 picture on a phone, a 1920 / 585 one from
+                    64rem on — another crop, not the same one smaller — each in two sizes for the browser to choose
+                    from. <code>--pg-slider-ratio</code> follows it per screen, and <code>--pg-slider-height: auto</code>
+                    lets the box keep the ratio on a wide screen too.
+                </p>
+                                <div class="switches">
+                    <div class="row">
+                        <span>Width</span>
+                        <a data-key="width-nursery" data-value="">in the page</a>
+                        <a data-key="width-nursery" data-value="bleed">full bleed</a>
+                        <a data-key="width-nursery" data-value="contained">full bleed, contained</a>
+                    </div>
+                </div>
+                <div class="nursery" data-width="nursery" data-pg-slider="banner" data-pg-slider-effect="fade" data-pg-slider-autoplay="5000" data-pg-slider-loop>
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup">
+                                    <picture>
+                                        <source media="(min-width: 64rem)" srcset="media/showcase-1-wide-960.jpg 960w, media/showcase-1-wide-1920.jpg 1920w" sizes="64rem" width="1920" height="585" />
+                                        <img src="media/showcase-1-phone-750.jpg" srcset="media/showcase-1-phone-375.jpg 375w, media/showcase-1-phone-750.jpg 750w" sizes="100vw" width="750" height="600" alt="" />
+                                    </picture>
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup">
+                                    <picture>
+                                        <source media="(min-width: 64rem)" srcset="media/showcase-2-wide-960.jpg 960w, media/showcase-2-wide-1920.jpg 1920w" sizes="64rem" width="1920" height="585" />
+                                        <img src="media/showcase-2-phone-750.jpg" srcset="media/showcase-2-phone-375.jpg 375w, media/showcase-2-phone-750.jpg 750w" sizes="100vw" width="750" height="600" alt="" loading="lazy" />
+                                    </picture>
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="pg-imageGroup">
+                                    <picture>
+                                        <source media="(min-width: 64rem)" srcset="media/showcase-3-wide-960.jpg 960w, media/showcase-3-wide-1920.jpg 1920w" sizes="64rem" width="1920" height="585" />
+                                        <img src="media/showcase-3-phone-750.jpg" srcset="media/showcase-3-phone-375.jpg 375w, media/showcase-3-phone-750.jpg 750w" sizes="100vw" width="750" height="600" alt="" loading="lazy" />
+                                    </picture>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" data-pg-slider-prev aria-label="Previous slide"></button>
+                        <button type="button" data-pg-slider-next aria-label="Next slide"></button>
+                        <div data-pg-slider-dots="bullets"></div>
+                        <button type="button" data-pg-slider-toggle aria-label="Pause the slides">
+                            <svg class="pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" fill="currentColor" /></svg>
+                            <svg class="play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" fill="currentColor" /></svg>
+                        </button>
+                    </div>
+                    <div class="swiper" data-pg-slider-thumbs>
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/showcase-1-thumb.jpg" alt="" width="130" height="130" loading="lazy" /></div></div>
+                            <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/showcase-2-thumb.jpg" alt="" width="130" height="130" loading="lazy" /></div></div>
+                            <div class="swiper-slide"><div class="pg-imageGroup"><img src="media/showcase-3-thumb.jpg" alt="" width="130" height="130" loading="lazy" /></div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10 · Product cards with colours -->
+            <section>
+                <p class="label">10 · Product cards with colours</p>
+                <h2>A watch, its colours under it</h2>
+                <p>
+                    <code>data-pg-slider="variants"</code>: the photos of every colour in one <code>.swiper</code>,
+                    each slide's <code>data-pg-slider-tag</code> its colour, and under it a second one —
+                    <code>data-pg-slider-swatches</code> — a button a colour. The one pressed leaves only its photos;
+                    the code and the price with its tag show with it. The mouse moving across the photos goes
+                    through them — the bars at their foot say which — and back to the first as it leaves; a finger
+                    swipes. The colours stay under the mouse: one half hidden comes just whole, and the arrows at the
+                    row's ends go along a colour at a time while the mouse is on them; only a press changes the watch. Three across from 64rem, two on a phone.
+                </p>
+                <div class="watches">
+                <article class="watch" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="l52004750"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004750"><img src="media/watches/l52004750-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004750"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004750"><img src="media/watches/l52004750-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004750"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004750"><img src="media/watches/l52004750-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004750"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004750"><img src="media/watches/l52004750-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004750"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004750"><img src="media/watches/l52004750-5.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52005797"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52005797"><img src="media/watches/l52005797-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52005797"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52005797"><img src="media/watches/l52005797-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52005797"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52005797"><img src="media/watches/l52005797-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52005797"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52005797"><img src="media/watches/l52005797-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52005797"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52005797"><img src="media/watches/l52005797-5.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004876"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004876"><img src="media/watches/l52004876-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004876"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004876"><img src="media/watches/l52004876-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004876"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004876"><img src="media/watches/l52004876-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004716"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004716"><img src="media/watches/l52004716-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004716"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004716"><img src="media/watches/l52004716-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004716"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004716"><img src="media/watches/l52004716-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004716"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004716"><img src="media/watches/l52004716-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l52004716"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Mini DolceVita L52004716"><img src="media/watches/l52004716-5.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l52004750" aria-pressed="true" aria-label="L52004750"><span class="pg-imageGroup"><img src="media/watches/l52004750-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l52005797" aria-pressed="false" aria-label="L52005797"><span class="pg-imageGroup"><img src="media/watches/l52005797-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l52004876" aria-pressed="false" aria-label="L52004876"><span class="pg-imageGroup"><img src="media/watches/l52004876-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l52004716" aria-pressed="false" aria-label="L52004716"><span class="pg-imageGroup"><img src="media/watches/l52004716-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <p class="brand">LONGINES</p>
+                        <a class="name" href="https://www.google.com/">Mini DolceVita</a>
+                        <p class="code" data-pg-slider-tag="l52004750">L52004750</p>
+                        <p class="price" data-pg-slider-tag="l52004750">99.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l52005797">L52005797</p>
+                        <p class="price" data-pg-slider-tag="l52005797">441.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l52004876">L52004876</p>
+                        <p class="price" data-pg-slider-tag="l52004876">144.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l52004716">L52004716</p>
+                        <p class="price" data-pg-slider-tag="l52004716">115.500 TL</p>
+                    </div>
+                </article>
+                <article class="watch" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="l45122877"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45122877"><img src="media/watches/l45122877-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45122877"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45122877"><img src="media/watches/l45122877-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45122877"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45122877"><img src="media/watches/l45122877-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45122877"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45122877"><img src="media/watches/l45122877-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124976"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124976"><img src="media/watches/l45124976-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124976"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124976"><img src="media/watches/l45124976-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124976"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124976"><img src="media/watches/l45124976-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124926"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124926"><img src="media/watches/l45124926-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124116"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124116"><img src="media/watches/l45124116-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124116"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124116"><img src="media/watches/l45124116-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124116"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124116"><img src="media/watches/l45124116-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124116"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124116"><img src="media/watches/l45124116-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124916"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124916"><img src="media/watches/l45124916-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124916"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124916"><img src="media/watches/l45124916-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124816"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124816"><img src="media/watches/l45124816-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124776"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124776"><img src="media/watches/l45124776-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124746"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124746"><img src="media/watches/l45124746-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45124706"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45124706"><img src="media/watches/l45124706-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45122378"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45122378"><img src="media/watches/l45122378-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45121987"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45121987"><img src="media/watches/l45121987-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45121987"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45121987"><img src="media/watches/l45121987-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45121987"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45121987"><img src="media/watches/l45121987-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45121908"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45121908"><img src="media/watches/l45121908-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45121687"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45121687"><img src="media/watches/l45121687-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45121687"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45121687"><img src="media/watches/l45121687-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45121687"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45121687"><img src="media/watches/l45121687-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l45121087"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines La Grande Classique L45121087"><img src="media/watches/l45121087-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45122877" aria-pressed="true" aria-label="L45122877"><span class="pg-imageGroup"><img src="media/watches/l45122877-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45124976" aria-pressed="false" aria-label="L45124976"><span class="pg-imageGroup"><img src="media/watches/l45124976-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45124926" aria-pressed="false" aria-label="L45124926"><span class="pg-imageGroup"><img src="media/watches/l45124926-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45124116" aria-pressed="false" aria-label="L45124116"><span class="pg-imageGroup"><img src="media/watches/l45124116-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45124916" aria-pressed="false" aria-label="L45124916"><span class="pg-imageGroup"><img src="media/watches/l45124916-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45124816" aria-pressed="false" aria-label="L45124816"><span class="pg-imageGroup"><img src="media/watches/l45124816-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45124776" aria-pressed="false" aria-label="L45124776"><span class="pg-imageGroup"><img src="media/watches/l45124776-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45124746" aria-pressed="false" aria-label="L45124746"><span class="pg-imageGroup"><img src="media/watches/l45124746-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45124706" aria-pressed="false" aria-label="L45124706"><span class="pg-imageGroup"><img src="media/watches/l45124706-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45122378" aria-pressed="false" aria-label="L45122378"><span class="pg-imageGroup"><img src="media/watches/l45122378-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45121987" aria-pressed="false" aria-label="L45121987"><span class="pg-imageGroup"><img src="media/watches/l45121987-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45121908" aria-pressed="false" aria-label="L45121908"><span class="pg-imageGroup"><img src="media/watches/l45121908-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45121687" aria-pressed="false" aria-label="L45121687"><span class="pg-imageGroup"><img src="media/watches/l45121687-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l45121087" aria-pressed="false" aria-label="L45121087"><span class="pg-imageGroup"><img src="media/watches/l45121087-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <p class="brand">LONGINES</p>
+                        <a class="name" href="https://www.google.com/">La Grande Classique</a>
+                        <p class="code" data-pg-slider-tag="l45122877">L45122877</p>
+                        <p class="price" data-pg-slider-tag="l45122877">113.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l45124976">L45124976</p>
+                        <p class="price" data-pg-slider-tag="l45124976">90.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l45124926">L45124926</p>
+                        <p class="price" data-pg-slider-tag="l45124926">90.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l45124116">L45124116</p>
+                        <p class="price" data-pg-slider-tag="l45124116">74.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l45124916">L45124916</p>
+                        <p class="price" data-pg-slider-tag="l45124916">90.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l45124816">L45124816</p>
+                        <p class="price" data-pg-slider-tag="l45124816">99.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l45124776">L45124776</p>
+                        <p class="price" data-pg-slider-tag="l45124776">90.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l45124746">L45124746</p>
+                        <p class="price" data-pg-slider-tag="l45124746">106.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l45124706">L45124706</p>
+                        <p class="price" data-pg-slider-tag="l45124706">90.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l45122378">L45122378</p>
+                        <p class="price" data-pg-slider-tag="l45122378">106.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l45121987">L45121987</p>
+                        <p class="price" data-pg-slider-tag="l45121987">102.500 TL</p>
+                        <p class="code" data-pg-slider-tag="l45121908">L45121908</p>
+                        <p class="price" data-pg-slider-tag="l45121908">106.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l45121687">L45121687</p>
+                        <p class="price" data-pg-slider-tag="l45121687">102.500 TL</p>
+                        <p class="code" data-pg-slider-tag="l45121087">L45121087</p>
+                        <p class="price" data-pg-slider-tag="l45121087">102.500 TL</p>
+                    </div>
+                </article>
+                <article class="watch" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="l81154676"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines PrimaLuna L81154676"><img src="media/watches/l81154676-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l81154986"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines PrimaLuna L81154986"><img src="media/watches/l81154986-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l81154876"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines PrimaLuna L81154876"><img src="media/watches/l81154876-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l81154876"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines PrimaLuna L81154876"><img src="media/watches/l81154876-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l81154876"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines PrimaLuna L81154876"><img src="media/watches/l81154876-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l81154676" aria-pressed="true" aria-label="L81154676"><span class="pg-imageGroup"><img src="media/watches/l81154676-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l81154986" aria-pressed="false" aria-label="L81154986"><span class="pg-imageGroup"><img src="media/watches/l81154986-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l81154876" aria-pressed="false" aria-label="L81154876"><span class="pg-imageGroup"><img src="media/watches/l81154876-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <p class="brand">LONGINES</p>
+                        <a class="name" href="https://www.google.com/">PrimaLuna</a>
+                        <p class="code" data-pg-slider-tag="l81154676">L81154676</p>
+                        <p class="price" data-pg-slider-tag="l81154676">97.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l81154986">L81154986</p>
+                        <p class="price" data-pg-slider-tag="l81154986">99.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l81154876">L81154876</p>
+                        <p class="price" data-pg-slider-tag="l81154876">99.000 TL</p>
+                    </div>
+                </article>
+                <article class="watch" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="l34604126"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34604126"><img src="media/watches/l34604126-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34604926"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34604926"><img src="media/watches/l34604926-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34604926"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34604926"><img src="media/watches/l34604926-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34604926"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34604926"><img src="media/watches/l34604926-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34604926"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34604926"><img src="media/watches/l34604926-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34604926"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34604926"><img src="media/watches/l34604926-5.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34604876"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34604876"><img src="media/watches/l34604876-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34604876"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34604876"><img src="media/watches/l34604876-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34604876"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34604876"><img src="media/watches/l34604876-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34604876"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34604876"><img src="media/watches/l34604876-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34603187"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34603187"><img src="media/watches/l34603187-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34603187"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34603187"><img src="media/watches/l34603187-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34603187"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34603187"><img src="media/watches/l34603187-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="l34603187"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Longines Conquest L34603187"><img src="media/watches/l34603187-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l34604126" aria-pressed="true" aria-label="L34604126"><span class="pg-imageGroup"><img src="media/watches/l34604126-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l34604926" aria-pressed="false" aria-label="L34604926"><span class="pg-imageGroup"><img src="media/watches/l34604926-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l34604876" aria-pressed="false" aria-label="L34604876"><span class="pg-imageGroup"><img src="media/watches/l34604876-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="l34603187" aria-pressed="false" aria-label="L34603187"><span class="pg-imageGroup"><img src="media/watches/l34603187-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <p class="brand">LONGINES</p>
+                        <a class="name" href="https://www.google.com/">Conquest</a>
+                        <p class="code" data-pg-slider-tag="l34604126">L34604126</p>
+                        <p class="price" data-pg-slider-tag="l34604126">81.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l34604926">L34604926</p>
+                        <p class="price" data-pg-slider-tag="l34604926">81.000 TL</p>
+                        <p class="code" data-pg-slider-tag="l34604876">L34604876</p>
+                        <p class="price" data-pg-slider-tag="l34604876">109.500 TL</p>
+                        <p class="code" data-pg-slider-tag="l34603187">L34603187</p>
+                        <p class="price" data-pg-slider-tag="l34603187">93.500 TL</p>
+                    </div>
+                </article>
+                <article class="watch" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101109100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101109100"><img src="media/watches/t1562101109100-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101109100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101109100"><img src="media/watches/t1562101109100-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101109100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101109100"><img src="media/watches/t1562101109100-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101109100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101109100"><img src="media/watches/t1562101109100-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101109100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101109100"><img src="media/watches/t1562101109100-5.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101135100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101135100"><img src="media/watches/t1562101135100-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101135100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101135100"><img src="media/watches/t1562101135100-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101135100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101135100"><img src="media/watches/t1562101135100-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101135100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101135100"><img src="media/watches/t1562101135100-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101104100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101104100"><img src="media/watches/t1562101104100-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101104100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101104100"><img src="media/watches/t1562101104100-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101104100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101104100"><img src="media/watches/t1562101104100-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t1562101104100"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Ballade 34mm T1562101104100"><img src="media/watches/t1562101104100-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="t1562101109100" aria-pressed="true" aria-label="T1562101109100"><span class="pg-imageGroup"><img src="media/watches/t1562101109100-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="t1562101135100" aria-pressed="false" aria-label="T1562101135100"><span class="pg-imageGroup"><img src="media/watches/t1562101135100-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="t1562101104100" aria-pressed="false" aria-label="T1562101104100"><span class="pg-imageGroup"><img src="media/watches/t1562101104100-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <p class="brand">TISSOT</p>
+                        <a class="name" href="https://www.google.com/">Ballade 34mm</a>
+                        <p class="code" data-pg-slider-tag="t1562101109100">T1562101109100</p>
+                        <p class="price" data-pg-slider-tag="t1562101109100">20.660 TL</p>
+                        <p class="code" data-pg-slider-tag="t1562101135100">T1562101135100</p>
+                        <p class="price" data-pg-slider-tag="t1562101135100">20.660 TL</p>
+                        <p class="code" data-pg-slider-tag="t1562101104100">T1562101104100</p>
+                        <p class="price" data-pg-slider-tag="t1562101104100">20.660 TL</p>
+                    </div>
+                </article>
+                <article class="watch" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072211600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072211600"><img src="media/watches/t0062072211600-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072211600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072211600"><img src="media/watches/t0062072211600-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072211600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072211600"><img src="media/watches/t0062072211600-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072211600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072211600"><img src="media/watches/t0062072211600-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072211600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072211600"><img src="media/watches/t0062072211600-5.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072209601"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072209601"><img src="media/watches/t0062072209601-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072209601"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072209601"><img src="media/watches/t0062072209601-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072209601"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072209601"><img src="media/watches/t0062072209601-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072209601"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072209601"><img src="media/watches/t0062072209601-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072209601"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072209601"><img src="media/watches/t0062072209601-5.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072209600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072209600"><img src="media/watches/t0062072209600-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072209600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072209600"><img src="media/watches/t0062072209600-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072209600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072209600"><img src="media/watches/t0062072209600-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072209600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072209600"><img src="media/watches/t0062072209600-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072203600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072203600"><img src="media/watches/t0062072203600-1.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072203600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072203600"><img src="media/watches/t0062072203600-2.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072203600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072203600"><img src="media/watches/t0062072203600-3.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072203600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072203600"><img src="media/watches/t0062072203600-4.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="t0062072203600"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Tissot Le Locle 29mm T0062072203600"><img src="media/watches/t0062072203600-5.jpg" alt="" width="480" height="480" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="t0062072211600" aria-pressed="true" aria-label="T0062072211600"><span class="pg-imageGroup"><img src="media/watches/t0062072211600-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="t0062072209601" aria-pressed="false" aria-label="T0062072209601"><span class="pg-imageGroup"><img src="media/watches/t0062072209601-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="t0062072209600" aria-pressed="false" aria-label="T0062072209600"><span class="pg-imageGroup"><img src="media/watches/t0062072209600-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="t0062072203600" aria-pressed="false" aria-label="T0062072203600"><span class="pg-imageGroup"><img src="media/watches/t0062072203600-thumb.jpg" alt="" width="88" height="88" loading="lazy" /></span></button>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <p class="brand">TISSOT</p>
+                        <a class="name" href="https://www.google.com/">Le Locle 29mm</a>
+                        <p class="code" data-pg-slider-tag="t0062072211600">T0062072211600</p>
+                        <p class="price" data-pg-slider-tag="t0062072211600">57.150 TL</p>
+                        <p class="code" data-pg-slider-tag="t0062072209601">T0062072209601</p>
+                        <p class="price" data-pg-slider-tag="t0062072209601">55.080 TL</p>
+                        <p class="code" data-pg-slider-tag="t0062072209600">T0062072209600</p>
+                        <p class="price" data-pg-slider-tag="t0062072209600">55.080 TL</p>
+                        <p class="code" data-pg-slider-tag="t0062072203600">T0062072203600</p>
+                        <p class="price" data-pg-slider-tag="t0062072203600">52.330 TL</p>
+                    </div>
+                </article>
+                </div>
+            </section>
+
+            <!-- 11 · Product cards with colours and sizes -->
+            <section>
+                <p class="label">11 · Product cards with colours and sizes</p>
+                <h2>A colour, then a size</h2>
+                <p>
+                    The same <code>data-pg-slider="variants"</code>, the colours as dots: a
+                    <code>&lt;span style="--pg-slider-colour: #000"&gt;</code> in each button instead of a photo. Each colour
+                    has its sizes — <code>data-pg-slider-sizes</code>, tagged with the colour like its photos — links
+                    to the product; a size sold out is <code>aria-disabled="true"</code>, faded and crossed. With a
+                    mouse they come over the photos' foot while it is on the card; on a phone they sit under the
+                    photos. <code>data-pg-slider-more="4"</code> on the colours: four show and a "+N" — pressed, the rest
+                    come down a line. Which sizes are sold out is made up for the example.
+                </p>
+                <div class="outfits">
+                <article class="outfit" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Black"><img src="media/outfits/lily-black-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Black"><img src="media/outfits/lily-black-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Black"><img src="media/outfits/lily-black-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="chocolate"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Chocolate"><img src="media/outfits/lily-chocolate-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="chocolate"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Chocolate"><img src="media/outfits/lily-chocolate-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="chocolate"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Chocolate"><img src="media/outfits/lily-chocolate-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="hunter"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Hunter"><img src="media/outfits/lily-hunter-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="hunter"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Hunter"><img src="media/outfits/lily-hunter-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="hunter"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Hunter"><img src="media/outfits/lily-hunter-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="pink"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Pink"><img src="media/outfits/lily-pink-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="pink"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Pink"><img src="media/outfits/lily-pink-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="pink"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant — Pink"><img src="media/outfits/lily-pink-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="black">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Black, size XS">XS</a><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Black, size S">S</a><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Black, size M">M</a><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Black, size L">L</a><span aria-disabled="true">XL<span class="sr">, sold out</span></span>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="chocolate">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Chocolate, size XS">XS</a><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Chocolate, size S">S</a><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Chocolate, size M">M</a><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Chocolate, size L">L</a><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Chocolate, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="hunter">
+                            <p>Pick a size</p>
+                            <span aria-disabled="true">XS<span class="sr">, sold out</span></span><span aria-disabled="true">S<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Hunter, size M">M</a><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Hunter, size L">L</a><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Hunter, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="pink">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Pink, size XS">XS</a><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Pink, size S">S</a><span aria-disabled="true">M<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Pink, size L">L</a><a href="https://www.google.com/" aria-label="Lily Fleece Lounge Pant, Pink, size XL">XL</a>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <a class="name" href="https://www.google.com/">Lily Fleece Lounge Pant</a>
+                        <p class="price">$10.00 <s>$19.99</s></p>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches data-pg-slider-more="4" role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="black" aria-pressed="true" aria-label="Black"><span style="--pg-slider-colour: #141414"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="chocolate" aria-pressed="false" aria-label="Chocolate"><span style="--pg-slider-colour: #5a3a26"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="hunter" aria-pressed="false" aria-label="Hunter"><span style="--pg-slider-colour: #2f4f33"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="pink" aria-pressed="false" aria-label="Pink"><span style="--pg-slider-colour: #e7a1c4"></span></button>
+                        </div>
+                    </div>
+                </article>
+                <article class="outfit" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="charcoal"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Charcoal"><img src="media/outfits/onthego-charcoal-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="charcoal"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Charcoal"><img src="media/outfits/onthego-charcoal-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="charcoal"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Charcoal"><img src="media/outfits/onthego-charcoal-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="aqua"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Aqua"><img src="media/outfits/onthego-aqua-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="aqua"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Aqua"><img src="media/outfits/onthego-aqua-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="aqua"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Aqua"><img src="media/outfits/onthego-aqua-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="blue"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Blue"><img src="media/outfits/onthego-blue-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="blue"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Blue"><img src="media/outfits/onthego-blue-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="blue"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Blue"><img src="media/outfits/onthego-blue-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="burgundy"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Burgundy"><img src="media/outfits/onthego-burgundy-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="burgundy"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Burgundy"><img src="media/outfits/onthego-burgundy-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="burgundy"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="On The Go Fleece Pant Set — Burgundy"><img src="media/outfits/onthego-burgundy-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="charcoal">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Charcoal, size XS">XS</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Charcoal, size S">S</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Charcoal, size M">M</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Charcoal, size L">L</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Charcoal, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="aqua">
+                            <p>Pick a size</p>
+                            <span aria-disabled="true">XS<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Aqua, size S">S</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Aqua, size M">M</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Aqua, size L">L</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Aqua, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="blue">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Blue, size XS">XS</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Blue, size S">S</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Blue, size M">M</a><span aria-disabled="true">L<span class="sr">, sold out</span></span><span aria-disabled="true">XL<span class="sr">, sold out</span></span>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="burgundy">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Burgundy, size XS">XS</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Burgundy, size S">S</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Burgundy, size M">M</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Burgundy, size L">L</a><a href="https://www.google.com/" aria-label="On The Go Fleece Pant Set, Burgundy, size XL">XL</a>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <a class="name" href="https://www.google.com/">On The Go Fleece Pant Set</a>
+                        <p class="price">$49.99</p>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches data-pg-slider-more="4" role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="charcoal" aria-pressed="true" aria-label="Charcoal"><span style="--pg-slider-colour: #4a4c52"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="aqua" aria-pressed="false" aria-label="Aqua"><span style="--pg-slider-colour: #8fd8e8"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="blue" aria-pressed="false" aria-label="Blue"><span style="--pg-slider-colour: #5878c8"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="burgundy" aria-pressed="false" aria-label="Burgundy"><span style="--pg-slider-colour: #5e2430"></span></button>
+                        </div>
+                    </div>
+                </article>
+                <article class="outfit" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="pink"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set — Pink"><img src="media/outfits/skull-pink-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="pink"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set — Pink"><img src="media/outfits/skull-pink-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="pink"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set — Pink"><img src="media/outfits/skull-pink-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="royal"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set — Royal"><img src="media/outfits/skull-royal-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="royal"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set — Royal"><img src="media/outfits/skull-royal-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="royal"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set — Royal"><img src="media/outfits/skull-royal-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="pink">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set, Pink, size XS">XS</a><span aria-disabled="true">S<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set, Pink, size M">M</a><a href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set, Pink, size L">L</a><a href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set, Pink, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="royal">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set, Royal, size XS">XS</a><a href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set, Royal, size S">S</a><a href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set, Royal, size M">M</a><a href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set, Royal, size L">L</a><a href="https://www.google.com/" aria-label="Ed Hardy Flying Skull Pant Set, Royal, size XL">XL</a>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <a class="name" href="https://www.google.com/">Ed Hardy Flying Skull Pant Set</a>
+                        <p class="price">$99.99</p>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches data-pg-slider-more="4" role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="pink" aria-pressed="true" aria-label="Pink"><span style="--pg-slider-colour: #f2bcd6"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="royal" aria-pressed="false" aria-label="Royal"><span style="--pg-slider-colour: #2346b8"></span></button>
+                        </div>
+                    </div>
+                </article>
+                <article class="outfit" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set — Black"><img src="media/outfits/dreams-black-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set — Black"><img src="media/outfits/dreams-black-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set — Black"><img src="media/outfits/dreams-black-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="white"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set — White"><img src="media/outfits/dreams-white-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="white"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set — White"><img src="media/outfits/dreams-white-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="white"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set — White"><img src="media/outfits/dreams-white-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="black">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set, Black, size XS">XS</a><a href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set, Black, size S">S</a><a href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set, Black, size M">M</a><a href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set, Black, size L">L</a><a href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set, Black, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="white">
+                            <p>Pick a size</p>
+                            <span aria-disabled="true">XS<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set, White, size S">S</a><a href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set, White, size M">M</a><a href="https://www.google.com/" aria-label="Ed Hardy Dreams Pant Set, White, size L">L</a><span aria-disabled="true">XL<span class="sr">, sold out</span></span>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <a class="name" href="https://www.google.com/">Ed Hardy Dreams Pant Set</a>
+                        <p class="price">$99.99</p>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches data-pg-slider-more="4" role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="black" aria-pressed="true" aria-label="Black"><span style="--pg-slider-colour: #141414"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="white" aria-pressed="false" aria-label="White"><span style="--pg-slider-colour: #f4f4f4"></span></button>
+                        </div>
+                    </div>
+                </article>
+                                <article class="outfit" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Black"><img src="media/outfits/trend-black-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Black"><img src="media/outfits/trend-black-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="blue"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Blue"><img src="media/outfits/trend-blue-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="blue"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Blue"><img src="media/outfits/trend-blue-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="bubblegum"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Bubblegum Pink"><img src="media/outfits/trend-bubblegum-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="bubblegum"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Bubblegum Pink"><img src="media/outfits/trend-bubblegum-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="burgundy"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Burgundy"><img src="media/outfits/trend-burgundy-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="burgundy"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Burgundy"><img src="media/outfits/trend-burgundy-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="charcoal"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Charcoal"><img src="media/outfits/trend-charcoal-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="charcoal"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Charcoal"><img src="media/outfits/trend-charcoal-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="chartreuse"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Chartreuse"><img src="media/outfits/trend-chartreuse-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="chartreuse"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Chartreuse"><img src="media/outfits/trend-chartreuse-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="chocolate"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Chocolate"><img src="media/outfits/trend-chocolate-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="chocolate"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Chocolate"><img src="media/outfits/trend-chocolate-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="heather"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Heather Grey"><img src="media/outfits/trend-heather-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="heather"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Heather Grey"><img src="media/outfits/trend-heather-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="hunter"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Hunter"><img src="media/outfits/trend-hunter-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="hunter"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Hunter"><img src="media/outfits/trend-hunter-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="mauve"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Mauve"><img src="media/outfits/trend-mauve-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="mauve"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Mauve"><img src="media/outfits/trend-mauve-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="olive"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Olive"><img src="media/outfits/trend-olive-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="olive"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Olive"><img src="media/outfits/trend-olive-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="red"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Red"><img src="media/outfits/trend-red-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="red"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Red"><img src="media/outfits/trend-red-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="white"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — White"><img src="media/outfits/trend-white-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="white"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — White"><img src="media/outfits/trend-white-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="yellow"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Yellow"><img src="media/outfits/trend-yellow-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="yellow"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set — Yellow"><img src="media/outfits/trend-yellow-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="black">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Black, size XS">XS</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Black, size S">S</a><span aria-disabled="true">M<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Black, size L">L</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Black, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="blue">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Blue, size XS">XS</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Blue, size S">S</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Blue, size M">M</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Blue, size L">L</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Blue, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="bubblegum">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Bubblegum Pink, size XS">XS</a><span aria-disabled="true">S<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Bubblegum Pink, size M">M</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Bubblegum Pink, size L">L</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Bubblegum Pink, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="burgundy">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Burgundy, size XS">XS</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Burgundy, size S">S</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Burgundy, size M">M</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Burgundy, size L">L</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Burgundy, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="charcoal">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Charcoal, size XS">XS</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Charcoal, size S">S</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Charcoal, size M">M</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Charcoal, size L">L</a><span aria-disabled="true">XL<span class="sr">, sold out</span></span>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="chartreuse">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Chartreuse, size XS">XS</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Chartreuse, size S">S</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Chartreuse, size M">M</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Chartreuse, size L">L</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Chartreuse, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="chocolate">
+                            <p>Pick a size</p>
+                            <span aria-disabled="true">XS<span class="sr">, sold out</span></span><span aria-disabled="true">S<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Chocolate, size M">M</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Chocolate, size L">L</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Chocolate, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="heather">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Heather Grey, size XS">XS</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Heather Grey, size S">S</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Heather Grey, size M">M</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Heather Grey, size L">L</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Heather Grey, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="hunter">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Hunter, size XS">XS</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Hunter, size S">S</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Hunter, size M">M</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Hunter, size L">L</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Hunter, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="mauve">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Mauve, size XS">XS</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Mauve, size S">S</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Mauve, size M">M</a><span aria-disabled="true">L<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Mauve, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="olive">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Olive, size XS">XS</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Olive, size S">S</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Olive, size M">M</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Olive, size L">L</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Olive, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="red">
+                            <p>Pick a size</p>
+                            <span aria-disabled="true">XS<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Red, size S">S</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Red, size M">M</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Red, size L">L</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Red, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="white">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, White, size XS">XS</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, White, size S">S</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, White, size M">M</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, White, size L">L</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, White, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="yellow">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Yellow, size XS">XS</a><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Yellow, size S">S</a><span aria-disabled="true">M<span class="sr">, sold out</span></span><span aria-disabled="true">L<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="The Original Trendsetter Velour Set, Yellow, size XL">XL</a>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <a class="name" href="https://www.google.com/">The Original Trendsetter Velour Set</a>
+                        <p class="price">$20.00 <s>$39.99</s></p>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches data-pg-slider-more="4" role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="black" aria-pressed="true" aria-label="Black"><span style="--pg-slider-colour: #141414"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="blue" aria-pressed="false" aria-label="Blue"><span style="--pg-slider-colour: #3f6fd8"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="bubblegum" aria-pressed="false" aria-label="Bubblegum Pink"><span style="--pg-slider-colour: #f06aa6"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="burgundy" aria-pressed="false" aria-label="Burgundy"><span style="--pg-slider-colour: #5e1f2c"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="charcoal" aria-pressed="false" aria-label="Charcoal"><span style="--pg-slider-colour: #4a4c52"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="chartreuse" aria-pressed="false" aria-label="Chartreuse"><span style="--pg-slider-colour: #c9d84a"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="chocolate" aria-pressed="false" aria-label="Chocolate"><span style="--pg-slider-colour: #4e3326"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="heather" aria-pressed="false" aria-label="Heather Grey"><span style="--pg-slider-colour: #b9b9bd"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="hunter" aria-pressed="false" aria-label="Hunter"><span style="--pg-slider-colour: #234a35"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="mauve" aria-pressed="false" aria-label="Mauve"><span style="--pg-slider-colour: #b48a96"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="olive" aria-pressed="false" aria-label="Olive"><span style="--pg-slider-colour: #6b6a3e"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="red" aria-pressed="false" aria-label="Red"><span style="--pg-slider-colour: #c8202e"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="white" aria-pressed="false" aria-label="White"><span style="--pg-slider-colour: #f4f4f4"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="yellow" aria-pressed="false" aria-label="Yellow"><span style="--pg-slider-colour: #f2d64b"></span></button>
+                        </div>
+                    </div>
+                </article>
+                <article class="outfit" data-pg-slider="variants">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Black"><img src="media/outfits/jamie-black-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Black"><img src="media/outfits/jamie-black-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="black"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Black"><img src="media/outfits/jamie-black-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="chocolate"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Chocolate"><img src="media/outfits/jamie-chocolate-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="chocolate"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Chocolate"><img src="media/outfits/jamie-chocolate-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="chocolate"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Chocolate"><img src="media/outfits/jamie-chocolate-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="heather"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Heather Grey"><img src="media/outfits/jamie-heather-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="heather"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Heather Grey"><img src="media/outfits/jamie-heather-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="heather"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Heather Grey"><img src="media/outfits/jamie-heather-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="wine"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Wine"><img src="media/outfits/jamie-wine-1.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="wine"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Wine"><img src="media/outfits/jamie-wine-2.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                            <div class="swiper-slide" data-pg-slider-tag="wine"><a class="pg-imageGroup" href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant — Wine"><img src="media/outfits/jamie-wine-3.jpg" alt="" width="600" height="900" loading="lazy" /></a></div>
+                        </div>
+                        <div data-pg-slider-dots="bullets"></div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="black">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Black, size XS">XS</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Black, size S">S</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Black, size M">M</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Black, size L">L</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Black, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="chocolate">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Chocolate, size XS">XS</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Chocolate, size S">S</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Chocolate, size M">M</a><span aria-disabled="true">L<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Chocolate, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="heather">
+                            <p>Pick a size</p>
+                            <a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Heather Grey, size XS">XS</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Heather Grey, size S">S</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Heather Grey, size M">M</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Heather Grey, size L">L</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Heather Grey, size XL">XL</a>
+                        </div>
+                        <div data-pg-slider-sizes data-pg-slider-tag="wine">
+                            <p>Pick a size</p>
+                            <span aria-disabled="true">XS<span class="sr">, sold out</span></span><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Wine, size S">S</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Wine, size M">M</a><a href="https://www.google.com/" aria-label="Jamie Fleece Lounge Pant, Wine, size L">L</a><span aria-disabled="true">XL<span class="sr">, sold out</span></span>
+                        </div>
+                    </div>
+                    <div class="facts">
+                        <a class="name" href="https://www.google.com/">Jamie Fleece Lounge Pant</a>
+                        <p class="price">$10.00 <s>$19.99</s></p>
+                    </div>
+                    <div class="swiper" data-pg-slider-swatches data-pg-slider-more="4" role="group" aria-label="Colour">
+                        <div class="swiper-wrapper">
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="black" aria-pressed="true" aria-label="Black"><span style="--pg-slider-colour: #141414"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="chocolate" aria-pressed="false" aria-label="Chocolate"><span style="--pg-slider-colour: #5a3a26"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="heather" aria-pressed="false" aria-label="Heather Grey"><span style="--pg-slider-colour: #b9b9bd"></span></button>
+                            <button class="swiper-slide" type="button" data-pg-slider-filter="wine" aria-pressed="false" aria-label="Wine"><span style="--pg-slider-colour: #6b2133"></span></button>
+                        </div>
+                    </div>
+                </article>
+                </div>
+            </section>
         </main>
 
         <script type="module">
-            import { initSlider, SWIPER_VERSION } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.0.0/dist/index.js";
+            import { initSlider, SWIPER_VERSION } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.1.0/dist/index.js";
 
             const query = new URLSearchParams(location.search);
 
@@ -1183,6 +2114,12 @@
             if (query.get("autoplay") === "off") banner.removeAttribute("data-pg-slider-autoplay");
             if (query.get("loop") === "off") banner.removeAttribute("data-pg-slider-loop");
             if (query.get("effect") === "fade") document.getElementById("salon").setAttribute("data-pg-slider-effect", "fade");
+            document.querySelectorAll("[data-width]").forEach((el) => {
+                const width = query.get(`width-${el.dataset.width}`) || el.dataset.widthDefault || "page";
+                el.classList.toggle("bleed", width !== "page");
+                el.toggleAttribute("data-pg-slider-contain", width === "contained");
+            });
+            if (query.get("filter") === "only") document.getElementById("product").setAttribute("data-pg-slider-filter-mode", "only");
 
             // ?lenis: the page's scroll is Lenis's.
             if (query.has("lenis")) {
