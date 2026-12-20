@@ -89,13 +89,24 @@
  *
  * A <video> in a slide plays — muted, from its start — while its slide is
  * the one in sight and the slider goes; held, off screen, in a hidden tab
- * or with reduced motion it waits on its poster. Any type.
+ * or with reduced motion it waits on its poster. Any type. The film of a
+ * slide that leaves plays on until it is out of sight, and the next slide's
+ * is fetched once the one in sight has all it needs (not with the browser's
+ * data saver). A phone's film and a wide screen's: <source media> in the
+ * <video>; their covers: a <picture> just before it — the film comes over
+ * it once it plays.
  *
  * Settings, on the root:
  *   data-pg-slider-autoplay   ms on each slide; none: it waits for a hand.
  *                             It holds under the mouse, while a key is in
  *                             it, off screen and in a hidden tab; with
- *                             reduced motion it starts held
+ *                             reduced motion it starts held. One slide's
+ *                             own: data-swiper-autoplay="3000" on it
+ *   data-pg-slider-films      end: a slide with a film stays until the film
+ *                             has run — the next one is in as it ends; a
+ *                             picture, the autoplay's ms. A film that
+ *                             cannot play: those ms too. Without: the ms
+ *                             on every slide
  *   data-pg-slider-loop       round and round
  *   data-pg-slider-speed      ms a move takes (default 600; 0 with
  *                             reduced motion)
@@ -117,6 +128,12 @@
  *                                 aria-pressed="true" while held. Moving
  *                                 by itself for more than five seconds, a
  *                                 slider should have one
+ *   data-pg-slider-down           a button, or a link to #an-id: the page
+ *                                 glides on to what comes after the slider,
+ *                                 or to that element. ="pill": a tall round
+ *                                 button at the right · ="mouse": a mouse at
+ *                                 the foot, in the middle. With data-pg-anchor
+ *                                 on it too, the anchor package moves the page
  *
  * Screen widths are Tailwind's: sm 40rem, md 48rem, lg 64rem, xl 80rem,
  * 2xl 96rem.
@@ -149,6 +166,11 @@ const PREV = "data-pg-slider-prev";
 const NEXT = "data-pg-slider-next";
 const DOTS = "data-pg-slider-dots";
 const TOGGLE = "data-pg-slider-toggle";
+const DOWN = "data-pg-slider-down";
+/* end: a film slide stays as long as its film. */
+const FILMS = "data-pg-slider-films";
+/* Written on a film once it plays: it comes over the cover under it. */
+const PLAYING = "data-pg-slider-playing";
 /* hero: the .swiper of words, moving with the pictures. */
 const TEXT = "data-pg-slider-text";
 /* gallery: the small pictures, the buttons that leave one kind, the kinds
@@ -190,6 +212,9 @@ const fits = (root: HTMLElement): boolean => root.getAttribute(ROOT) !== "cards"
    button's is turned round in CSS. Taken out again when the slider goes. */
 const ARROW =
     '<svg data-pg-slider-arrow viewBox="0 0 12 22" aria-hidden="true" focusable="false"><path d="M1 1l10 10L1 21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* The chevron at the foot of data-pg-slider-down="mouse". */
+const DOWN_ARROW =
+    '<svg viewBox="0 0 8.239 5" aria-hidden="true" focusable="false"><path transform="translate(-5.656 -123.495)" fill="currentColor" d="M9.456,128.363,5.789,124.7a.453.453,0,0,1,0-.64l.428-.428a.453.453,0,0,1,.64,0l2.92,2.906,2.92-2.906a.453.453,0,0,1,.64,0l.428.428a.453.453,0,0,1,0,.64L10.1,128.363a.453.453,0,0,1-.64,0Z"/></svg>';
 const CROSS =
     '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 2l12 12M14 2L2 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
@@ -208,8 +233,24 @@ type Slider = {
     focused: boolean;
     inSight: boolean;
     hidden: boolean;
+    /* Ring dots: the time left is written for them. */
+    rings: boolean;
+    /* The slide in sight, and those still on their way out of it. */
+    shown: HTMLElement | undefined;
+    out: Set<HTMLElement>;
+    /* data-pg-slider-films="end": the film that says when to move on. */
+    lead: HTMLVideoElement | null;
+    frame: number;
+    /* Where the leading film was last seen to move, and when. */
+    at: number;
+    since: number;
     off: (() => void)[];
 };
+
+/* Films the browser would not play — low power, a lost file. */
+const failed = new WeakSet<HTMLVideoElement>();
+/* A film's own loop, before this file set it. */
+const loops = new WeakMap<HTMLVideoElement, boolean>();
 
 const sliders = new Map<HTMLElement, Slider>();
 let live: object | null = null;
@@ -384,21 +425,105 @@ function optionsOf(root: HTMLElement): SwiperOptions {
     };
 }
 
+const videosOf = (el: Element | undefined): HTMLVideoElement[] => (el ? [...el.querySelectorAll("video")] : []);
+
+/* The film that says when to move on — its slide stays as long as it runs —
+   or null: the clock does. */
+function leading(s: Slider, slide: HTMLElement | undefined): HTMLVideoElement | null {
+    if (!s.autoplay || s.clock || s.root.getAttribute(FILMS) !== "end") return null;
+    // Alone, or given its own time: round and round.
+    if (!slide || s.swipers[0].slides.length < 2 || slide.hasAttribute("data-swiper-autoplay")) return null;
+    const film = videosOf(slide)[0];
+    return film && !failed.has(film) ? film : null;
+}
+
 /* The videos of the slide in sight play while the slider goes, from their
-   start when a slide comes; every other one waits. */
+   start when a slide comes; one whose slide is leaving plays on until it is
+   out of sight; every other one waits at its start. */
 function films(s: Slider): void {
     const main = s.swipers[0];
     if (!main || main.destroyed) return;
     const active = main.slides[main.activeIndex];
+    s.lead = leading(s, active);
     main.slides.forEach((slide) =>
-        slide.querySelectorAll("video").forEach((video) => {
-            if (slide === active && s.going) {
+        videosOf(slide).forEach((video) => {
+            if (!loops.has(video)) loops.set(video, video.loop);
+            const leaves = s.out.has(slide);
+            // A leading film runs once, its last frame there till it is out
+            // of sight; held — the mouse on it — round again.
+            const once = leaves ? s.root.getAttribute(FILMS) === "end" : video === s.lead && free(s);
+            video.loop = !once && loops.get(video)!;
+            if (slide !== active && !leaves) {
+                video.pause();
+                if (video.currentTime > 0) video.currentTime = 0;
+            } else if (!s.going) video.pause();
+            else if (video.paused && !(leaves && video.ended)) {
                 video.muted = true;
-                video.play().catch(() => {});
-            } else video.pause();
+                video.play().then(
+                    () => failed.delete(video),
+                    (error: DOMException) => {
+                        // Paused before it began is no refusal.
+                        if (error.name === "AbortError" || failed.has(video)) return;
+                        failed.add(video);
+                        if (sliders.get(s.root) === s) settle(s);
+                    },
+                );
+            }
         }),
     );
+    if (s.lead && s.going && !s.frame) {
+        s.since = performance.now();
+        s.frame = requestAnimationFrame(() => follow(s));
+    }
+    ahead(s);
 }
+
+/* While a film leads: the ring says how far it is, and as it comes to its
+   end the next slide comes in — begun a move's time before, so the film
+   never stands still on the screen. A short one: at its end. */
+function follow(s: Slider): void {
+    s.frame = 0;
+    const film = s.lead;
+    const main = s.swipers[0];
+    if (!film || !s.going || main.destroyed) return;
+    const move = (main.params.speed as number) / 1000;
+    const whole = film.duration;
+    const end = whole > 2 * move ? whole - move : whole;
+    const now = performance.now();
+    if (s.rings && Number.isFinite(end)) s.root.style.setProperty("--pg-slider-left", String(Math.max(0, 1 - film.currentTime / end)));
+    if (film.currentTime !== s.at || !free(s)) {
+        s.at = film.currentTime;
+        s.since = now;
+    }
+    // Run — or stuck, the film not coming, for as long as a picture stays.
+    const done = film.ended || film.currentTime >= end || now - s.since > number(s.root, AUTOPLAY, 0);
+    if (done && free(s) && !main.animating) {
+        if (main.params.loop || !main.isEnd) main.slideNext();
+        else main.slideTo(0);
+    }
+    if (s.lead && !s.frame) s.frame = requestAnimationFrame(() => follow(s));
+}
+
+/* The next slide's films, fetched while this one's plays — once it has all
+   it needs, so the two never share a slow line. */
+function ahead(s: Slider): void {
+    const main = s.swipers[0];
+    const count = main.slides.length;
+    if (!s.going || count < 2 || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    if (videosOf(main.slides[main.activeIndex]).some((v) => v.readyState < 4 && !failed.has(v))) return;
+    const next = main.params.loop
+        ? main.slides.find((slide) => Number(slide.getAttribute("data-swiper-slide-index")) === (main.realIndex + 1) % count)
+        : main.slides[(main.activeIndex + 1) % count];
+    videosOf(next).forEach((video) => {
+        if (video.preload === "auto") return;
+        video.preload = "auto";
+        if (video.readyState === 0 && video.networkState !== 2) video.load();
+    });
+}
+
+/* The film this screen takes: the first <source> whose media fits. */
+const sourceOf = (video: HTMLVideoElement): string | undefined =>
+    [...video.querySelectorAll("source")].find((el) => !el.media || matchMedia(el.media).matches)?.src;
 
 /* hero: the words — one at a time, fading; what carries
    data-swiper-parallax drifts as they change. Led by the pictures. */
@@ -440,9 +565,10 @@ function thumbOptions(container: HTMLElement, few: boolean): SwiperOptions {
     };
 }
 
-/* May it move on by itself now? */
-const goes = (s: Slider): boolean =>
+/* May it move on by itself now — and by the clock, no film leading? */
+const free = (s: Slider): boolean =>
     !s.root.hasAttribute(PAUSED) && !s.under && !s.focused && s.inSight && !s.hidden;
+const goes = (s: Slider): boolean => free(s) && !s.lead;
 
 /* variants: the colours — as many as fit, moved a colour at a time by the
    mouse or dragged by a finger; a press is the only thing that changes a
@@ -598,6 +724,13 @@ function add(root: HTMLElement, sights: IntersectionObserver | null): void {
         focused: false,
         inSight: !sights,
         hidden: document.hidden,
+        rings: own<HTMLElement>(root, `[${DOTS}="rings"]`).length > 0,
+        shown: swipers[0].slides[swipers[0].activeIndex],
+        out: new Set(),
+        lead: null,
+        frame: 0,
+        at: -1,
+        since: 0,
         off: [
             () => drawn.forEach((el) => el.remove()),
             () => copies.forEach((el) => el.remove()),
@@ -634,9 +767,12 @@ function add(root: HTMLElement, sights: IntersectionObserver | null): void {
         settle(s);
     });
     // A key inside: it holds, so a link on a slide can be read and pressed.
-    // The toggle itself does not count — pressing it is what decides.
+    // The toggle itself does not count — pressing it is what decides. Nor
+    // does a press: a dot or an arrow keeps the focus after it, and the
+    // slider would stand still until a press somewhere else.
     on(root, "focusin", (e) => {
-        s.focused = !(e.target as HTMLElement).hasAttribute(TOGGLE);
+        const el = e.target as HTMLElement;
+        s.focused = !el.hasAttribute(TOGGLE) && el.matches(":focus-visible");
         settle(s);
     });
     on(root, "focusout", (e) => {
@@ -648,22 +784,92 @@ function add(root: HTMLElement, sights: IntersectionObserver | null): void {
 
     if (root.getAttribute(ROOT) === "cards") swipers.forEach((swiper) => edge(swiper, s));
 
-    // A slide comes: its videos from the start.
+    // Pressed twice quickly, a button selects the text around it.
+    on(root, "mousedown", (e) => {
+        if (e.detail > 1 && (e.target as Element).closest(`[${PREV}], [${NEXT}], [${DOTS}], [${TOGGLE}], [${DOWN}]`)) e.preventDefault();
+    });
+    own<HTMLElement>(root, `[${DOWN}]`).forEach((b) => {
+        if (b.getAttribute(DOWN) === "mouse" && !b.children.length) {
+            b.insertAdjacentHTML("beforeend", DOWN_ARROW);
+            drawn.push(b.lastElementChild!);
+        }
+        on(b, "click", (e) => down(root, b, e));
+    });
+
+    // A slide comes: its videos from the start — unless it had not yet gone.
     const main = swipers[0];
     if (!columns) {
+        const over = (): void => {
+            s.out.clear();
+            films(s);
+            // The clock, not started while a film led.
+            if (s.autoplay && !s.clock && goes(s) && !main.autoplay.running) main.autoplay.start();
+        };
         main.on("slideChange", () => {
-            main.slides[main.activeIndex]?.querySelectorAll("video").forEach((video) => {
-                video.currentTime = 0;
-            });
+            const now = main.slides[main.activeIndex];
+            if (now !== s.shown) {
+                if (s.shown) s.out.add(s.shown);
+                if (!s.out.delete(now))
+                    videosOf(now).forEach((video) => {
+                        if (video.currentTime > 0) video.currentTime = 0;
+                    });
+                s.shown = now;
+                s.at = -1;
+                if (s.rings && s.autoplay) root.style.setProperty("--pg-slider-left", "1");
+            }
             films(s);
         });
+        main.on("transitionEnd", over);
+        // Let go just where a slide stands: no move, no end of one.
+        main.on("touchEnd", () => setTimeout(() => !main.destroyed && !main.animating && s.out.size && over()));
     }
-    // Ring dots: the time to the next slide, for CSS to draw.
-    if (own<HTMLElement>(root, `[${DOTS}="rings"]`).length) {
-        main.on("autoplayTimeLeft", (_sw, _ms, left) => {
-            root.style.setProperty("--pg-slider-left", String(left));
+    const heard = (type: string, fn: (video: HTMLVideoElement) => void): void => {
+        // A film's events do not bubble: caught on their way down.
+        const hear = (e: Event): void => {
+            if (e.target instanceof HTMLVideoElement && e.target.closest(`[${ROOT}]`) === root) fn(e.target);
+        };
+        root.addEventListener(type, hear, true);
+        s.off.push(() => root.removeEventListener(type, hear, true));
+    };
+    heard("playing", (video) => video.setAttribute(PLAYING, ""));
+    heard("canplaythrough", () => ahead(s));
+    heard("error", (video) => {
+        if (!video.error) return;
+        failed.add(video);
+        settle(s);
+    });
+    // A screen that changes — a phone turned: its own film.
+    const all = own<HTMLVideoElement>(root, "video");
+    new Set(all.flatMap((video) => [...video.querySelectorAll("source")].map((el) => el.media)).filter(Boolean)).forEach((media) => {
+        const query = matchMedia(media);
+        const swap = (): void => {
+            all.forEach((video) => {
+                const src = sourceOf(video);
+                if (!src || src === video.currentSrc) return;
+                video.removeAttribute(PLAYING);
+                failed.delete(video);
+                video.load();
+            });
+            settle(s);
+        };
+        query.addEventListener("change", swap);
+        s.off.push(() => query.removeEventListener("change", swap));
+    });
+    s.off.push(() => {
+        cancelAnimationFrame(s.frame);
+        s.lead = null;
+        root.style.removeProperty("--pg-slider-left");
+        all.forEach((video) => {
+            video.removeAttribute(PLAYING);
+            if (loops.has(video)) video.loop = loops.get(video)!;
+            loops.delete(video);
         });
-        s.off.push(() => root.style.removeProperty("--pg-slider-left"));
+    });
+    // Ring dots: the time to the next slide, for CSS to draw.
+    if (s.rings) {
+        main.on("autoplayTimeLeft", (_sw, _ms, left) => {
+            if (!s.lead) root.style.setProperty("--pg-slider-left", String(left));
+        });
     }
     // hero: the words move with the pictures, and the ones out of sight
     // can be neither read aloud nor reached by a key.
@@ -696,6 +902,21 @@ function add(root: HTMLElement, sights: IntersectionObserver | null): void {
     sights?.observe(root);
     root.setAttribute(READY, "");
     settle(s);
+}
+
+/* On to what comes after the slider, or to the link's element — as far from
+   the top as the page asks (scroll-padding-top, for a header that stays). */
+function down(root: HTMLElement, button: HTMLElement, e: MouseEvent): void {
+    // The anchor package moves the page, its own way; another address, the browser.
+    if (button.hasAttribute("data-pg-anchor") || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = button.getAttribute("href");
+    const to = href?.startsWith("#") ? document.getElementById(decodeURIComponent(href.slice(1))) : null;
+    if (href && !to) return;
+    e.preventDefault();
+    const behavior = reduced() ? "instant" : "smooth";
+    if (to) return to.scrollIntoView({ block: "start", behavior });
+    const edge = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    window.scrollTo({ top: scrollY + root.getBoundingClientRect().bottom - edge, behavior });
 }
 
 /* cards: hide a card once it is wholly past the start edge, show it again

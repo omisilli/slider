@@ -9,6 +9,9 @@ export declare class Swiper {
     activeIndex: number;
     realIndex: number;
     previousIndex: number;
+    /* On its way to a slide; at its last one (never with loop). */
+    animating: boolean;
+    isEnd: boolean;
     /* Where each slide starts, and how wide it is, along the track; how
        far the track has moved (≤ 0). */
     slidesGrid: number[];

@@ -1303,6 +1303,12 @@
                     sight, and waits on its poster when held, off screen or with reduced motion; a picture slowly comes
                     closer. <code>data-pg-slider-dots="rings"</code> draws the time to the next slide.
                 </p>
+                <p>
+                    <code>data-pg-slider-films="end"</code>: a film's slide stays as long as the film, a picture's as
+                    long as <code>data-pg-slider-autoplay</code>; the next film is fetched while one plays. Each has a
+                    phone's film and cover and a wide screen's — from <code>48rem</code> on. The button that goes on
+                    down the page is <code>data-pg-slider-down</code>: <code>pill</code> or <code>mouse</code>.
+                </p>
                                 <div class="switches">
                     <div class="row">
                         <span>Width</span>
@@ -1310,24 +1316,71 @@
                         <a data-key="width-stage" data-value="">full bleed</a>
                         <a data-key="width-stage" data-value="contained">full bleed, contained</a>
                     </div>
+                    <div class="row">
+                        <span>Films</span>
+                        <a data-key="films" data-value="">to their end</a>
+                        <a data-key="films" data-value="time">6 s on every slide</a>
+                    </div>
+                    <div class="row">
+                        <span>On down</span>
+                        <a data-key="down" data-value="">pill</a>
+                        <a data-key="down" data-value="mouse">mouse</a>
+                        <a data-key="down" data-value="none">none</a>
+                    </div>
                 </div>
-                <div class="stage bleed" data-width="stage" data-width-default="bleed" data-pg-slider="hero" data-pg-slider-autoplay="10000" data-pg-slider-speed="1500" data-pg-slider-loop>
+                <div class="stage bleed" id="stage" data-width="stage" data-width-default="bleed" data-pg-slider="hero" data-pg-slider-autoplay="6000" data-pg-slider-films="end" data-pg-slider-speed="1500" data-pg-slider-loop>
                     <div class="swiper">
                         <div class="swiper-wrapper">
                         <div class="swiper-slide">
-                            <div class="pg-imageGroup"><video src="media/hero-1.mp4" poster="media/hero-1.jpg" width="1920" height="1080" muted playsinline loop preload="none"></video></div>
+                            <div class="pg-imageGroup">
+                                <picture>
+                                    <source media="(min-width: 48rem)" srcset="media/hero-1.jpg" />
+                                    <img src="media/hero-1-phone.jpg" alt="" width="608" height="1080" fetchpriority="high" />
+                                </picture>
+                                <video muted playsinline loop preload="none">
+                                    <source media="(min-width: 48rem)" src="media/hero-1.mp4" type="video/mp4" />
+                                    <source src="media/hero-1-phone.mp4" type="video/mp4" />
+                                </video>
+                            </div>
                         </div>
                         <div class="swiper-slide">
-                            <div class="pg-imageGroup"><video src="media/hero-2.mp4" poster="media/hero-2.jpg" width="1920" height="1080" muted playsinline loop preload="none"></video></div>
+                            <div class="pg-imageGroup">
+                                <picture>
+                                    <source media="(min-width: 48rem)" srcset="media/hero-2.jpg" />
+                                    <img src="media/hero-2-phone.jpg" alt="" width="608" height="1080" loading="lazy" />
+                                </picture>
+                                <video muted playsinline loop preload="none">
+                                    <source media="(min-width: 48rem)" src="media/hero-2.mp4" type="video/mp4" />
+                                    <source src="media/hero-2-phone.mp4" type="video/mp4" />
+                                </video>
+                            </div>
                         </div>
                         <div class="swiper-slide">
                             <div class="pg-imageGroup"><img src="media/hero-5.jpg" alt="" width="1920" height="1191" loading="lazy" /></div>
                         </div>
                         <div class="swiper-slide">
-                            <div class="pg-imageGroup"><video src="media/hero-3.mp4" poster="media/hero-3.jpg" width="1920" height="1080" muted playsinline loop preload="none"></video></div>
+                            <div class="pg-imageGroup">
+                                <picture>
+                                    <source media="(min-width: 48rem)" srcset="media/hero-3.jpg" />
+                                    <img src="media/hero-3-phone.jpg" alt="" width="608" height="1080" loading="lazy" />
+                                </picture>
+                                <video muted playsinline loop preload="none">
+                                    <source media="(min-width: 48rem)" src="media/hero-3.mp4" type="video/mp4" />
+                                    <source src="media/hero-3-phone.mp4" type="video/mp4" />
+                                </video>
+                            </div>
                         </div>
                         <div class="swiper-slide">
-                            <div class="pg-imageGroup"><video src="media/hero-4.mp4" poster="media/hero-4.jpg" width="1920" height="1080" muted playsinline loop preload="none"></video></div>
+                            <div class="pg-imageGroup">
+                                <picture>
+                                    <source media="(min-width: 48rem)" srcset="media/hero-4.jpg" />
+                                    <img src="media/hero-4-phone.jpg" alt="" width="608" height="1080" loading="lazy" />
+                                </picture>
+                                <video muted playsinline loop preload="none">
+                                    <source media="(min-width: 48rem)" src="media/hero-4.mp4" type="video/mp4" />
+                                    <source src="media/hero-4-phone.mp4" type="video/mp4" />
+                                </video>
+                            </div>
                         </div>
                         <div class="swiper-slide">
                             <div class="pg-imageGroup"><img src="media/hero-6.jpg" alt="" width="1920" height="1024" loading="lazy" /></div>
@@ -1375,6 +1428,7 @@
                         </div>
                     </div>
                     <div data-pg-slider-dots="rings"></div>
+                    <button type="button" data-pg-slider-down="pill" aria-label="On down the page"></button>
                     <button type="button" data-pg-slider-toggle aria-label="Pause the films">
                         <svg class="pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" fill="currentColor" /></svg>
                         <svg class="play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" fill="currentColor" /></svg>
@@ -2249,6 +2303,11 @@
                 el.classList.toggle("bleed", width !== "page");
                 el.toggleAttribute("data-pg-slider-contain", width === "contained");
             });
+            const stage = document.getElementById("stage");
+            if (query.get("films") === "time") stage.removeAttribute("data-pg-slider-films");
+            const down = stage.querySelector("[data-pg-slider-down]");
+            if (query.get("down") === "none") down.remove();
+            else down.setAttribute("data-pg-slider-down", query.get("down") || "pill");
             if (query.get("filter") === "only") document.getElementById("product").setAttribute("data-pg-slider-filter-mode", "only");
 
             // ?lenis: the page's scroll is Lenis's.

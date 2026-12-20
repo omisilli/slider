@@ -62,6 +62,10 @@
  *                          shadow (rgb(0 0 0 / 0.22)); as wide as a colour
  *   --pg-slider-panel      variants: the ground of the sizes over the
  *                          photos (rgb(255 255 255 / 0.95))
+ *   --pg-slider-down-at    data-pg-slider-down: how far from its edge — the
+ *                          pill from the right (0.9375rem; 2.3125rem from
+ *                          64rem), the mouse from the foot (2.8125rem;
+ *                          4.25rem over dots)
  *   --pg-slider-contain    with data-pg-slider-contain: the widest the
  *                          inside gets (120rem — 1920px); the pictures go on
  *                          to the edges. --pg-slider-side is what that
@@ -103,6 +107,30 @@
 [data-pg-slider-contain] {
     container-type: inline-size;
     --pg-slider-side: max(0px, (100cqw - var(--pg-slider-contain, 120rem)) / 2);
+}
+
+/* A cover under a film — <picture> or <img>, then <video>: the cover shows
+   until the film plays, then the film comes over it. Any type. */
+[data-pg-slider] .pg-imageGroup > :is(picture, img) + video {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+}
+[data-pg-slider] .pg-imageGroup > :is(picture, img) + video[data-pg-slider-playing] {
+    opacity: 1;
+    transition: opacity 0.4s ease;
+}
+
+/* The buttons and the dots hold no text to select: pressed again and again,
+   they leave the page under them alone. */
+[data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next], [data-pg-slider-dots], [data-pg-slider-toggle], [data-pg-slider-down]) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 /* The toggle is shown only while the slider can move by itself: the
@@ -770,10 +798,10 @@
 }
 /* A picture — not a video — slowly comes closer while it is in sight. */
 @media (prefers-reduced-motion: no-preference) {
-    [data-pg-slider="hero"] .swiper-slide > .pg-imageGroup > img {
+    [data-pg-slider="hero"] .swiper-slide > .pg-imageGroup > :is(img, picture):not(:has(+ video)) {
         transition: scale 14.5s ease;
     }
-    [data-pg-slider="hero"] .swiper-slide-active > .pg-imageGroup > img {
+    [data-pg-slider="hero"] .swiper-slide-active > .pg-imageGroup > :is(img, picture):not(:has(+ video)) {
         scale: 1.1;
     }
 }
@@ -864,6 +892,123 @@
     stroke: var(--pg-slider-control, #fff);
     stroke-dasharray: 1;
     stroke-dashoffset: var(--pg-slider-left, 0);
+}
+
+/* ── data-pg-slider-down: on to what comes after the slider, any type ──── */
+
+[data-pg-slider] :is([data-pg-slider-down="pill"], [data-pg-slider-down="mouse"]) {
+    position: absolute;
+    z-index: 3;
+    box-sizing: border-box;
+    margin: 0;
+    color: var(--pg-slider-control, #fff);
+    cursor: pointer;
+}
+
+/* pill: tall and round, at the right, a little over the middle — a line
+   and an arrow's head on glass. Where a slider has arrows at its sides,
+   it would sit on the next one: the mouse there. */
+[data-pg-slider] [data-pg-slider-down="pill"] {
+    top: calc(50% - 6.25rem);
+    right: calc(var(--pg-slider-down-at, 0.9375rem) + var(--pg-slider-side, 0px));
+    width: 2.5rem;
+    height: 5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 6.25rem;
+    background: rgb(255 255 255 / 0.25);
+    transition: background-color 0.3s ease-in-out;
+}
+[data-pg-slider] [data-pg-slider-down="pill"]::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 2.1875rem;
+    translate: -50% -50%;
+    background: currentColor;
+}
+[data-pg-slider] [data-pg-slider-down="pill"]::after {
+    content: "";
+    position: absolute;
+    top: 3.125rem;
+    left: 50%;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    translate: -50% 0;
+    rotate: -45deg;
+}
+@media (min-width: 64rem) {
+    [data-pg-slider] [data-pg-slider-down="pill"] {
+        top: calc(50% - 3.125rem);
+        right: calc(var(--pg-slider-down-at, 2.3125rem) + var(--pg-slider-side, 0px));
+    }
+}
+
+/* mouse: at the foot, in the middle — over the dots where there are some.
+   Its chevron goes up and down. */
+[data-pg-slider] [data-pg-slider-down="mouse"] {
+    bottom: var(--pg-slider-down-at, 2.8125rem);
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 1.875rem;
+    height: 3.4375rem;
+    padding: 0.6875rem 0;
+    border: 2px solid currentColor;
+    border-radius: 1rem;
+    background: none;
+    opacity: 0.7;
+    translate: -50% 0;
+    transition: opacity 0.4s ease;
+}
+[data-pg-slider]:has([data-pg-slider-dots]) [data-pg-slider-down="mouse"] {
+    bottom: var(--pg-slider-down-at, 4.25rem);
+}
+[data-pg-slider] [data-pg-slider-down="mouse"]::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+[data-pg-slider] [data-pg-slider-down="mouse"] > svg {
+    display: block;
+    flex: none;
+    width: auto;
+    height: 6px;
+    overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+    [data-pg-slider] [data-pg-slider-down="mouse"] {
+        animation: pg-slider-down-in 2.9s ease;
+    }
+    [data-pg-slider] [data-pg-slider-down="mouse"] > svg {
+        animation: pg-slider-down-bob 3s ease infinite;
+    }
+}
+@keyframes pg-slider-down-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes pg-slider-down-bob {
+    50% {
+        transform: translateY(-7px);
+    }
+}
+/* hero, a phone: the words sit at the foot in the middle — over it. */
+@media (max-width: 63.99rem) {
+    [data-pg-slider="hero"]:has([data-pg-slider-down="mouse"]) > .swiper[data-pg-slider-text] {
+        bottom: 8.75rem;
+    }
 }
 
 /* ── columns: pictures flowing up and down, side by side ─────────────── */
@@ -1008,12 +1153,18 @@
     [data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next]):not(.swiper-button-disabled):hover {
         opacity: 0.75;
     }
+    [data-pg-slider] [data-pg-slider-down="pill"]:hover {
+        background: rgb(255 255 255 / 0.4);
+    }
+    [data-pg-slider] [data-pg-slider-down="mouse"]:hover {
+        opacity: 1;
+    }
     /* The toggle fades as the arrows do: its colours stay the site's. */
     [data-pg-slider] [data-pg-slider-toggle]:hover {
         opacity: 0.75;
     }
 }
-[data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next], [data-pg-slider-toggle]):focus-visible {
+[data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next], [data-pg-slider-toggle], [data-pg-slider-down]):focus-visible {
     outline: 2px solid var(--pg-slider-control, #fff);
     outline-offset: 2px;
 }

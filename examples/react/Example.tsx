@@ -318,8 +318,9 @@ export function GrowingCards({ className, title, all, cards, contain }: Contain 
 /* -------------------------------------------------------------------------- */
 
 export type Scene = {
-    /* A film, waiting on its poster — or a picture that slowly comes closer. */
-    film?: { src: string; poster: string };
+    /* A film and its cover — a phone's, and from 48rem a wide screen's — or
+       a picture that slowly comes closer. */
+    film?: { src: string; phone: string; cover: string; phoneCover: string };
     picture?: Picture;
     kicker: string;
     text: ReactNode;
@@ -330,17 +331,21 @@ export type Scene = {
  * second .swiper (data-pg-slider-text) that fades with the pictures; what
  * carries data-swiper-parallax drifts. A film plays from its start while
  * its slide is in sight — muted, which React sets as a property — and
- * waits on its poster when held, off screen or with reduced motion. The
+ * waits on its cover when held, off screen or with reduced motion. The
  * ring dots draw the time to the next slide.
+ *
+ * films "end": a film's slide stays as long as the film; "time": six
+ * seconds on every slide. down: the button that goes on down the page.
  */
-export function Hero({ scenes, contain }: Contain & { scenes: Scene[] }) {
+export function Hero({ scenes, films = "end", down = "pill", contain }: Contain & { scenes: Scene[]; films?: "end" | "time"; down?: "pill" | "mouse" | "none" }) {
     return (
         <div
-            key={keyOf(scenes.map((s) => s.film?.src ?? s.picture?.src))}
+            key={keyOf([films, down, scenes.map((s) => s.film?.src ?? s.picture?.src)])}
             className="stage"
             data-pg-slider="hero"
             data-pg-slider-contain={flag(contain)}
-            data-pg-slider-autoplay="10000"
+            data-pg-slider-autoplay="6000"
+            data-pg-slider-films={films === "end" ? "end" : undefined}
             data-pg-slider-speed="1500"
             data-pg-slider-loop=""
         >
@@ -350,7 +355,14 @@ export function Hero({ scenes, contain }: Contain & { scenes: Scene[] }) {
                         <div className="swiper-slide" key={i}>
                             {scene.film ? (
                                 <div className="pg-imageGroup">
-                                    <video src={scene.film.src} poster={scene.film.poster} width={1920} height={1080} muted playsInline loop preload="none" />
+                                    <picture>
+                                        <source media="(min-width: 48rem)" srcSet={scene.film.cover} />
+                                        <img src={scene.film.phoneCover} alt="" width={608} height={1080} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
+                                    </picture>
+                                    <video muted playsInline loop preload="none">
+                                        <source media="(min-width: 48rem)" src={scene.film.src} type="video/mp4" />
+                                        <source src={scene.film.phone} type="video/mp4" />
+                                    </video>
                                 </div>
                             ) : (
                                 scene.picture && <Frame picture={scene.picture} first={i === 0} />
@@ -372,6 +384,7 @@ export function Hero({ scenes, contain }: Contain & { scenes: Scene[] }) {
                 </div>
             </div>
             <div data-pg-slider-dots="rings" />
+            {down !== "none" && <button type="button" data-pg-slider-down={down} aria-label="On down the page" />}
             <Toggle label="Pause the films" />
         </div>
     );

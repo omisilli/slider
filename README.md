@@ -292,12 +292,19 @@ screen readers and the Tab key, and go with the slider.
 A whole screen of pictures and videos, and the words over them:
 
 ```html
-<section data-pg-slider="hero" data-pg-slider-autoplay="10000" data-pg-slider-speed="1500" data-pg-slider-loop>
+<section data-pg-slider="hero" data-pg-slider-autoplay="6000" data-pg-slider-films="end" data-pg-slider-speed="1500" data-pg-slider-loop>
     <div class="swiper">
         <div class="swiper-wrapper">
             <div class="swiper-slide">
                 <div class="pg-imageGroup">
-                    <video src="film.mp4" poster="film.jpg" muted playsinline loop preload="none"></video>
+                    <picture>
+                        <source media="(min-width: 48rem)" srcset="film-wide.jpg" />
+                        <img src="film-phone.jpg" alt="" />
+                    </picture>
+                    <video muted playsinline loop preload="none">
+                        <source media="(min-width: 48rem)" src="film-wide.mp4" type="video/mp4" />
+                        <source src="film-phone.mp4" type="video/mp4" />
+                    </video>
                 </div>
             </div>
             <div class="swiper-slide">
@@ -317,6 +324,7 @@ A whole screen of pictures and videos, and the words over them:
         </div>
     </div>
     <div data-pg-slider-dots="rings"></div>
+    <button type="button" data-pg-slider-down="pill" aria-label="On down the page"></button>
     <button type="button" data-pg-slider-toggle aria-label="Pause the films">…</button>
 </section>
 ```
@@ -540,7 +548,33 @@ A `<video>` in a slide plays — muted, from its start — while its slide
 is the one in sight and the slider goes. Held, off screen, in a hidden
 tab or with reduced motion, it waits on its poster. Give it `muted`,
 `playsinline` and a `poster`; `preload="none"` keeps the page light until
-it plays.
+it plays. The film of a slide that leaves plays on until it is out of
+sight, then goes back to its start.
+
+**How long a film's slide stays** — with `data-pg-slider-autoplay`:
+
+- **As long as the film:** `data-pg-slider-films="end"` on the root. The
+  move begins its own time (`data-pg-slider-speed`) before the film's end,
+  so the next slide is in just as the film runs out and it never stands
+  still on the screen. Slides with a picture stay the autoplay's ms — and
+  so does one whose film cannot play: low power, a lost file, a line too
+  slow. The ring dots draw the film's time.
+- **As long as every slide:** without it. A film shorter than that goes
+  round again if it has `loop`.
+- **One slide its own time:** `data-swiper-autoplay="3000"` on the
+  `.swiper-slide` — Swiper's own; it wins over the film.
+
+**The next film is fetched while one plays** — once the one in sight has
+all it needs, so the two never share a slow line; not with the browser's
+data saver on. The rest wait.
+
+**A film for a phone, another for a wide screen:** `<source media>` in the
+`<video>`, the wide one first, the phone's last and without `media`, as
+in the [hero](#hero). Only the one the screen takes is fetched; a phone
+turned, or a window made wider, takes the other. A `poster` is one for all,
+so for a cover each put a `<picture>` just before the `<video>`, and no
+`poster`: it shows until the film plays, then the film comes over it. Make
+the cover the film's first frame and nobody sees the change.
 
 ### Ring dots
 
@@ -548,6 +582,29 @@ it plays.
 the one in sight the time to the next drawn as it goes; the others dim,
 as Swiper's own — it stops when
 the slider holds. Without autoplay the ring is whole.
+
+### On down the page
+
+`data-pg-slider-down`, any type: a button that takes the page on to what
+comes after the slider — gliding, or at once with reduced motion. It
+stops under a fixed header if the page has a `scroll-padding-top`.
+
+```html
+<button type="button" data-pg-slider-down="pill" aria-label="On down the page"></button>
+<a href="#collection" data-pg-slider-down="mouse" aria-label="To the collection"></a>
+```
+
+- `="pill"` — a tall round button at the right, a little over the middle.
+  Where the arrows are at the sides it would sit on the next one: the
+  mouse there.
+- `="mouse"` — a mouse at the foot, in the middle, over the dots; a
+  hero's words on a phone move up for it.
+- No value — the press only; where it sits and how it looks are the
+  site's.
+- **A link** goes to its `#id` instead. With `data-pg-anchor` on it too,
+  [`@plusguard/anchor`](https://github.com/omisilli/anchor) moves the page
+  — its time and curve, or your Lenis's. Without, the browser's own smooth
+  scroll, on a page with Lenis as well.
 
 ## Across the page, the inside contained
 
@@ -576,7 +633,8 @@ into the next. Either type.
 
 `data-pg-slider-autoplay="5000"`: five seconds on each slide. It holds
 under the mouse, while a key is in it (so a link on a slide can be read
-and pressed), off screen and in a hidden tab, and goes on after.
+and pressed), off screen and in a hidden tab, and goes on after. A dot or
+an arrow pressed with the mouse or a finger does not hold it.
 
 - **A button holds it:** `data-pg-slider-toggle` — `aria-pressed="true"`
   while held, hidden while there is nothing to hold. Moving by itself for
@@ -611,6 +669,8 @@ number ("Go to slide {{index}}").
 | --- | --- | --- |
 | `data-pg-slider` | the root | The type: `banner`, `backdrop`, `side`, `cards`, `columns`, `hero`, `gallery`, `variants` |
 | `data-pg-slider-autoplay` | the root | ms on each slide; none: it waits for a hand |
+| `data-swiper-autoplay` | a slide | Swiper's own: ms on this slide alone |
+| `data-pg-slider-films` | the root | `end` — a film's slide stays until its film has run |
 | `data-pg-slider-loop` | the root | Round and round |
 | `data-pg-slider-speed` | the root | ms a move takes (600; 0 with reduced motion) |
 | `data-pg-slider-effect` | the root | `slide` · `fade` |
@@ -621,6 +681,8 @@ number ("Go to slide {{index}}").
 | `data-pg-slider-prev`, `-next` | a button | Back, on; empty, the package draws an arrow |
 | `data-pg-slider-dots` | an element | A dot a slide · `dynamic` a few, the rest smaller · `progress` a bar · `fraction` 2 / 5 · `rings` the time to the next drawn round |
 | `data-pg-slider-toggle` | a button | Holds and goes on |
+| `data-pg-slider-down` | a button, a link | On to what comes after the slider, or to the link's `#id` · `pill` a tall round button at the right · `mouse` a mouse at the foot |
+| `data-pg-slider-playing` | a `<video>` | Written once it plays: it comes over the `<picture>` before it |
 | `data-pg-slider-ready` | the root | Written once Swiper is on (cards: from 64rem only) |
 | `data-pg-slider-out` | a slide | cards: written on one wholly past the start, hidden |
 | `data-pg-slider-text` | a `.swiper` | hero: the words, moving with the pictures |
@@ -670,6 +732,7 @@ Screen widths are Tailwind's — `sm` 40rem, `md` 48rem, `lg` 64rem, `xl`
 | `--pg-slider-shade` | `rgb(0 0 0 / 0.25)` · cards `0.5` · columns `0.3` · hero two bands | The veil over the picture — hero: a soft band from the top, for a header laid over it, and dark at the foot |
 | `--pg-slider-control` | `#fff` | Arrows, dots, toggle |
 | `--pg-slider-inset` | `1rem` · `1.75rem` from 64rem | Their distance from the edges |
+| `--pg-slider-down-at` | pill `0.9375rem` · `2.3125rem` from 64rem · mouse `2.8125rem`, over dots `4.25rem` | `data-pg-slider-down`: from the right edge · from the foot |
 | `--pg-slider-contain` | `120rem` | With `data-pg-slider-contain`: the widest the inside gets; `--pg-slider-side` is what it leaves at each side |
 
 ## From code
