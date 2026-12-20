@@ -819,6 +819,12 @@
 [data-pg-slider="hero"] > .swiper[data-pg-slider-text] {
     overflow: visible;
 }
+/* Until Swiper has started them, the words sit in a row — the box does not
+   cut them, so the second and third would show across the middle of the
+   screen for a moment. The first only, till then. */
+[data-pg-slider="hero"] > .swiper[data-pg-slider-text]:not(.swiper-initialized) .swiper-slide:not(:first-child) {
+    visibility: hidden;
+}
 /* Fading, the words are stacked: each takes the whole width, and all
    as tall as the longest — so each sits on the foot, two lines or three. */
 [data-pg-slider="hero"] > .swiper[data-pg-slider-text] .swiper-slide {
