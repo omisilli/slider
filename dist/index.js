@@ -153,7 +153,7 @@ export { Swiper };
 /** The Swiper inside — the one this release was tested with. */
 export const SWIPER_VERSION = "14.5.0";
 /** This package's version: kept in step with package.json. */
-export const VERSION = "1.3.1";
+export const VERSION = "1.4.0";
 const ROOT = "data-pg-slider";
 /* aria-busy="true" on a root: a stand-in, waiting for its slides. Laid out
    as the slider it is, and left alone until it says so no more. */
