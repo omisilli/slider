@@ -5,8 +5,6 @@ attributes: a full-screen banner, a side slider, columns that flow in
 opposite directions, card rows, video and text in step, a product gallery
 that filters by colour. With or without Lenis.
 
-> Work in progress: the slider types are being added one by one.
-
 ## Swiper comes inside
 
 **Swiper 14.5.0**, in [`vendor/swiper`](vendor/swiper) — nothing loads
@@ -403,7 +401,9 @@ that go to a colour — or leave only it.
   sliders behind do not hear the keys. The gallery behind moves with it —
   its small pictures, its dots and its colour follow the picture in the
   dialog. Closed, a key goes on from the link of the picture last looked
-  at.
+  at. Until a picture is there its box already has the picture's shape, by
+  the `width` and `height` of the one in the gallery, and nothing moves as
+  it comes.
 
 Below 64rem the arrows sit on the picture and the dots are white; from
 64rem the small pictures do the arrows' work and the dots sit on a pill.
@@ -576,6 +576,10 @@ so for a cover each put a `<picture>` just before the `<video>`, and no
 `poster`: it shows until the film plays, then the film comes over it. Make
 the cover the film's first frame and nobody sees the change.
 
+**While it is on its way** — its turn has come and it cannot play yet — the
+`<video>` carries `data-pg-slider-loading`, until it plays: for a shine over
+its cover, say (see [In practice](#in-practice-with-our-other-packages)).
+
 ### Ring dots
 
 `data-pg-slider-dots="rings"`, any type: a dot for each slide, and round
@@ -644,6 +648,40 @@ an arrow pressed with the mouse or a finger does not hold it.
 - **Reduced motion:** it starts held, and every move is instant; the
   toggle is there to let it go on.
 
+## What loads, and when
+
+`loading="lazy"` on every picture but the one seen as the page opens. A lazy
+picture loads as it nears the screen; one on the next slide is off to the
+side, so the package loads it — but only once **the slider** is a screen away
+or nearer. A page of ten sliders opens with the first one's picture, not with
+thirty.
+
+A `<picture>` works wherever an `<img>` does, in every type: AVIF with a JPEG
+behind it, the file as wide as the picture is drawn (`srcset`, `sizes`), another
+crop for a phone (`<source media>`).
+
+### Before the data: a slider that waits
+
+Slides that come later — a fetch, a component not there yet — can have a
+stand-in: the same root and classes, empty boxes in place of pictures, and
+**`aria-busy="true"`** on the root. The package's CSS lays it out as the real
+one will be, row, columns and all; its script leaves it alone.
+
+```html
+<div class="shelf" data-pg-slider="cards" aria-busy="true">
+    <div class="swiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide"><div class="pg-imageGroup" data-pg-skeleton></div></div>
+            <!-- as many as are seen at once -->
+        </div>
+    </div>
+</div>
+```
+
+Put the real slider in its place, or the real slides in it and take
+`aria-busy` away: it starts then. The grey here is
+[`@plusguard/skeleton`](https://github.com/omisilli/skeleton)'s; any will do.
+
 ## Under the mouse — a mouse only
 
 Everything that answers the mouse — a card that grows, a veil that
@@ -682,6 +720,8 @@ number ("Go to slide {{index}}").
 | `data-pg-slider-dots` | an element | A dot a slide · `dynamic` a few, the rest smaller · `progress` a bar · `fraction` 2 / 5 · `rings` the time to the next drawn round |
 | `data-pg-slider-toggle` | a button | Holds and goes on |
 | `data-pg-slider-down` | a button, a link | On to what comes after the slider, or to the link's `#id` · `pill` a tall round button at the right · `mouse` a mouse at the foot |
+| `aria-busy="true"` | the root | A stand-in: laid out, not started, until it is taken away |
+| `data-pg-slider-loading` | a `<video>` | Written while it is to play and is not there yet |
 | `data-pg-slider-playing` | a `<video>` | Written once it plays: it comes over the `<picture>` before it |
 | `data-pg-slider-ready` | the root | Written once Swiper is on (cards: from 64rem only) |
 | `data-pg-slider-out` | a slide | cards: written on one wholly past the start, hidden |
@@ -780,18 +820,82 @@ too, unseen by React — React writes it again only when the prop changes.
 The gallery's dialog is built on `<body>`, outside React's markup. See
 [`examples/react/Example.tsx`](examples/react/Example.tsx).
 
+## In practice, with our other packages
+
+The example page once more, the way we would build it on a site — start from
+this one: [`examples/in-practice/static`](examples/in-practice/static/index.html),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package | What it does there |
+| --- | --- |
+| `skeleton` | Grey before the data — the pictures, the words, the product cards — each the size of the real one; a shine over a film's cover until it plays |
+| `image` | Each picture's box is grey until its file is there, in the window a picture opens in too |
+| `loading-progress` | The line along the top, until nothing on the page is `aria-busy`; again for that window's pictures, above it |
+| `scrollbar`, Lenis | The page's scroll and its bar; both stand still while the window is open |
+
+- **The grey is the slider itself**, waiting: see
+  [above](#before-the-data-a-slider-that-waits). Nothing about sizes is
+  written twice, and nothing moves when the real one comes; only how many
+  lines the words take is the page's to say.
+- **A picture's box** carries both marks — `data-pg-image-frame` and
+  `data-pg-skeleton` — and the `<img>` `data-pg-image`. The gallery's window
+  takes them over from the picture pressed, so its big ones are grey too:
+
+  ```html
+  <a class="pg-imageGroup" href="large.jpg" data-pg-slider-zoom="Knee-highs" data-pg-image-frame data-pg-skeleton>
+      <picture>
+          <source type="image/avif" srcset="a-600.avif 600w, a.avif 1200w" sizes="(min-width: 48rem) 23rem, 100vw" />
+          <img data-pg-image loading="lazy" src="a.jpg" alt="" width="1200" height="1800" />
+      </picture>
+  </a>
+  ```
+
+  ```css
+  /* The shine stops when the picture is there, or could not be. */
+  [data-pg-skeleton]:has([data-pg-image-state]) { background-image: none; animation: none; }
+  ```
+- **A picture's link is not a page's.** `loading-progress` starts its line for
+  any link to another address, and a zoom link has one. Tell it so:
+  `data-pg-loading-progress="off"` on the pictures' element.
+- **The line above the window.** A modal `<dialog>` is over any `z-index`; the
+  line is a popover, shown again as each wait starts (`ask`, in the example).
+- **A film on its way:** a second skeleton after the video, shown by slider's
+  mark once the cover is there:
+
+  ```html
+  <video muted playsinline preload="none">…</video>
+  <div class="wait" data-pg-skeleton></div>
+  ```
+
+  ```css
+  .wait { position: absolute; inset: 0; pointer-events: none; }
+  .wait:not(.pg-imageGroup:has([data-pg-image-state]) > [data-pg-slider-loading] + .wait) { display: none; }
+  ```
+- **Lenis with `autoToggle: true`** stops while the window is open.
+
+Lenis with our own bar is what we recommend, and what the page opens with; two
+switches show it without either, in the address like the others: `?lenis=0`,
+`?bar=0`. It stands on the skeleton every site of ours has — the page in
+`.pg-bodyUp`, the footer in `.pg-bodyDown`, both in `.pg-body`.
+
+The box at the top left is the example's, not the page's: how long the
+made-up server takes, from 0 to 5 seconds. On a site, leave out its files —
+`demo.css`, `static/demo.js` and `react/DemoWait.tsx`.
+
 ## Example
 
 [`examples/static/index.html`](examples/static/index.html) — every type on
 one page, with Lenis and without; each wide one with a Width switch —
 in the page, full bleed, full bleed with the inside contained.
 
-- [`examples/react/Example.tsx`](examples/react/Example.tsx) — the static
-  example as components for Next (App Router): the start for the root
-  layout, then a component a type — `Banner` (its dots, loop and autoplay
-  as props), `Backdrop`, `Side`, `Columns`, `CardRow`, `GrowingCards`,
-  `Hero`, `Gallery` — each keyed by its slides; the wide ones take
-  `contain`.
+- [`examples/react/Example.tsx`](examples/react/Example.tsx) — the same page
+  as components for Next (App Router): the start for the root layout, a
+  component a type — `Banner` (its dots, loop and autoplay as props),
+  `Backdrop`, `Side`, `Columns`, `CardRow`, `GrowingCards`, `Hero`,
+  `Gallery`, `ShowcaseBanner`, `VariantCard`, `OutfitCard` — each keyed by
+  its slides, the wide ones with `bleed` and `contain`; then the page. What
+  they show is in [`data.ts`](examples/react/data.ts).
 
 ## License
 

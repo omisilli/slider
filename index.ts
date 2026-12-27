@@ -94,7 +94,12 @@
  * is fetched once the one in sight has all it needs (not with the browser's
  * data saver). A phone's film and a wide screen's: <source media> in the
  * <video>; their covers: a <picture> just before it — the film comes over
- * it once it plays.
+ * it once it plays. Its turn come and not there yet, it carries
+ * data-pg-slider-loading until it plays: for a shine over its cover, say.
+ *
+ * Waiting for its slides: aria-busy="true" on the root. A stand-in — empty
+ * boxes in the slides — is laid out by index.css as the slider it is and
+ * not started; taken away, or the real one put in its place, it starts.
  *
  * Settings, on the root:
  *   data-pg-slider-autoplay   ms on each slide; none: it waits for a hand.
@@ -141,7 +146,7 @@
  * Swiper is given the keyboard (arrow keys while the slider is on screen)
  * and its accessibility module (carousel roles, "2 / 5" on each slide, a
  * live region). Images: loading="lazy" on the img; the next and previous
- * slides' load ahead.
+ * slides' load ahead — once the slider is a screen away or nearer.
  */
 import Swiper from "./vendor/swiper/swiper.mjs";
 import type { SwiperOptions } from "./vendor/swiper/swiper.mjs";
@@ -156,6 +161,9 @@ export const SWIPER_VERSION = "14.5.0";
 export const VERSION = "1.3.1";
 
 const ROOT = "data-pg-slider";
+/* aria-busy="true" on a root: a stand-in, waiting for its slides. Laid out
+   as the slider it is, and left alone until it says so no more. */
+const BUSY = "aria-busy";
 const AUTOPLAY = "data-pg-slider-autoplay";
 const LOOP = "data-pg-slider-loop";
 const SPEED = "data-pg-slider-speed";
@@ -171,6 +179,10 @@ const DOWN = "data-pg-slider-down";
 const FILMS = "data-pg-slider-films";
 /* Written on a film once it plays: it comes over the cover under it. */
 const PLAYING = "data-pg-slider-playing";
+/* Written on a film that is to play and is not there yet, until it plays. */
+const LOADING = "data-pg-slider-loading";
+/* A film stopped short in the middle is loading only after this long. */
+const STALL_MS = 300;
 /* hero: the .swiper of words, moving with the pictures. */
 const TEXT = "data-pg-slider-text";
 /* gallery: the small pictures, the buttons that leave one kind, the kinds
@@ -293,7 +305,8 @@ function columnOptions(root: HTMLElement, container: HTMLElement): SwiperOptions
         speed: reduced() ? 0 : number(root, SPEED, 600),
         allowTouchMove: false,
         keyboard: { enabled: false },
-        lazyPreloadPrevNext: 2,
+        // The neighbours to fetch: near() asks for them.
+        lazyPreloadPrevNext: 0,
         a11y: {
             enabled: true,
             containerRoleDescriptionMessage: "carousel",
@@ -390,8 +403,8 @@ function optionsOf(root: HTMLElement): SwiperOptions {
         allowTouchMove: !still,
         simulateTouch: !card,
         grabCursor: !still && !card,
-        // variants: the mouse may go to any photo at once — all near.
-        lazyPreloadPrevNext: card ? 4 : 1,
+        // The neighbours to fetch: near() asks for them.
+        lazyPreloadPrevNext: 0,
         keyboard: { enabled: !card, onlyInViewport: true },
         a11y: {
             enabled: true,
@@ -618,7 +631,7 @@ function settle(s: Slider): void {
     });
 }
 
-function add(root: HTMLElement, sights: IntersectionObserver | null): void {
+function add(root: HTMLElement, sights: IntersectionObserver | null, nears: IntersectionObserver | null): void {
     const columns = root.getAttribute(ROOT) === "columns";
     const hero = root.getAttribute(ROOT) === "hero";
     const gallery = root.getAttribute(ROOT) === "gallery";
@@ -831,10 +844,33 @@ function add(root: HTMLElement, sights: IntersectionObserver | null): void {
         root.addEventListener(type, hear, true);
         s.off.push(() => root.removeEventListener(type, hear, true));
     };
-    heard("playing", (video) => video.setAttribute(PLAYING, ""));
+    const stalls = new Map<HTMLVideoElement, ReturnType<typeof setTimeout>>();
+    const there = (video: HTMLVideoElement): void => {
+        clearTimeout(stalls.get(video));
+        stalls.delete(video);
+        video.removeAttribute(LOADING);
+    };
+    heard("waiting", (video) => {
+        if (video.paused || stalls.has(video)) return;
+        // No frame yet: at once. One is showing — a stall, a loop's turn.
+        if (video.readyState < 2) return video.setAttribute(LOADING, "");
+        stalls.set(
+            video,
+            setTimeout(() => {
+                stalls.delete(video);
+                if (!video.paused && video.readyState < 3) video.setAttribute(LOADING, "");
+            }, STALL_MS),
+        );
+    });
+    heard("pause", there);
+    heard("playing", (video) => {
+        there(video);
+        video.setAttribute(PLAYING, "");
+    });
     heard("canplaythrough", () => ahead(s));
     heard("error", (video) => {
         if (!video.error) return;
+        there(video);
         failed.add(video);
         settle(s);
     });
@@ -860,6 +896,7 @@ function add(root: HTMLElement, sights: IntersectionObserver | null): void {
         s.lead = null;
         root.style.removeProperty("--pg-slider-left");
         all.forEach((video) => {
+            there(video);
             video.removeAttribute(PLAYING);
             if (loops.has(video)) video.loop = loops.get(video)!;
             loops.delete(video);
@@ -900,6 +937,8 @@ function add(root: HTMLElement, sights: IntersectionObserver | null): void {
     }
 
     sights?.observe(root);
+    if (nears) nears.observe(root);
+    else near(s);
     root.setAttribute(READY, "");
     settle(s);
 }
@@ -1324,10 +1363,26 @@ function zoomOf(root: HTMLElement, main: Swiper, on: On): void {
                 const box = document.createElement("div");
                 box.className = "pg-imageGroup";
                 const img = document.createElement("img");
-                img.src = a.href;
-                img.alt = a.querySelector("img")?.alt ?? "";
+                const small = a.querySelector("img");
+                img.alt = small?.alt ?? "";
                 img.loading = "lazy";
                 img.decoding = "async";
+                // Until it is here its box has the small one's shape, as its
+                // width and height say; then its own, and no larger than it is.
+                const shape = (w: number, h: number): void => {
+                    if (w && h) box.style.setProperty("--pg-slider-shape", String(w / h));
+                };
+                shape(Number(small?.getAttribute("width")), Number(small?.getAttribute("height")));
+                img.addEventListener("load", () => {
+                    shape(img.naturalWidth, img.naturalHeight);
+                    box.style.maxWidth = `min(100%, ${img.naturalWidth}px)`;
+                });
+                // The image and skeleton packages' marks go along: grey until it loads.
+                const mark = (from: Element | null, to: Element, ...marks: string[]): void =>
+                    marks.forEach((name) => from?.hasAttribute(name) && to.setAttribute(name, from.getAttribute(name)!));
+                mark(small, img, "data-pg-image", "data-pg-image-fade");
+                mark(small?.closest(".pg-imageGroup") ?? null, box, "data-pg-image-frame", "data-pg-skeleton");
+                img.src = a.href;
                 box.append(img);
                 slide.append(box);
                 return slide;
@@ -1369,6 +1424,25 @@ function zoomOf(root: HTMLElement, main: Swiper, on: On): void {
             main.slideTo(to, 0);
             main.slides[to]?.querySelector<HTMLElement>(`a[${ZOOM}]`)?.focus({ preventScroll: true });
         };
+    });
+}
+
+/* A slider a screen away or nearer: the slides next to those in sight are
+   fetched now, and from here on as it moves. Until then none are — Swiper
+   by itself fetches them as it starts, wherever on the page it is. */
+function near(s: Slider): void {
+    const type = s.root.getAttribute(ROOT);
+    // variants: the mouse may go to any photo at once — all near.
+    const each = type === "variants" ? 4 : type === "columns" ? 2 : 1;
+    s.swipers.forEach((swiper) => {
+        // The small pictures, the colours, the words: as they are.
+        if (swiper.destroyed || swiper.params.lazyPreloadPrevNext !== 0 || !swiper.slides.length) return;
+        if (swiper !== s.swipers[0] && type !== "columns") return;
+        swiper.params.lazyPreloadPrevNext = each;
+        const count = swiper.slides.length;
+        const across = swiper.params.slidesPerView === "auto" ? (swiper as Swiper & { slidesPerViewDynamic(): number }).slidesPerViewDynamic() : 1;
+        for (let i = swiper.activeIndex - each; i < swiper.activeIndex + across + each; i++)
+            swiper.slides[swiper.params.loop ? ((i % count) + count) % count : i]?.querySelector('[loading="lazy"]')?.removeAttribute("loading");
     });
 }
 
@@ -1431,31 +1505,47 @@ export function initSlider(): () => void {
                   });
               });
 
+    // A screen above or below: near enough for its next pictures.
+    const nears =
+        typeof IntersectionObserver === "undefined"
+            ? null
+            : new IntersectionObserver(
+                  (entries) => {
+                      entries.forEach((entry) => {
+                          const s = sliders.get(entry.target as HTMLElement);
+                          if (!entry.isIntersecting || !s) return;
+                          nears!.unobserve(entry.target);
+                          near(s);
+                      });
+                  },
+                  { rootMargin: "100% 0px" },
+              );
+
     const scan = (): void => {
         sliders.forEach((s) => {
             if (!s.root.isConnected || !fits(s.root)) remove(s);
         });
         document.querySelectorAll<HTMLElement>(`[${ROOT}]`).forEach((root) => {
-            if (!sliders.has(root) && fits(root)) add(root, sights);
+            if (!sliders.has(root) && fits(root) && root.getAttribute(BUSY) !== "true") add(root, sights, nears);
         });
     };
 
     let pending = 0;
     const mo = new MutationObserver((records) => {
         records.forEach((r) => {
-            if (r.type !== "attributes") return;
+            if (r.type !== "attributes" || r.attributeName === BUSY) return;
             const s = sliders.get(r.target as HTMLElement);
             if (s) settle(s);
         });
         // Swiper moves its own slides and dots: only a slider coming or
-        // going needs a look, once a frame.
-        if (pending || !records.some((r) => r.type === "childList")) return;
+        // going — or no longer waiting — needs a look, once a frame.
+        if (pending || !records.some((r) => r.type === "childList" || r.attributeName === BUSY)) return;
         pending = requestAnimationFrame(() => {
             pending = 0;
             if (live === self) scan();
         });
     });
-    mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: [PAUSED] });
+    mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: [PAUSED, BUSY] });
 
     const visibility = (): void => {
         sliders.forEach((s) => {
@@ -1487,6 +1577,7 @@ export function initSlider(): () => void {
         live = null;
         mo.disconnect();
         sights?.disconnect();
+        nears?.disconnect();
         cancelAnimationFrame(pending);
         document.removeEventListener("visibilitychange", visibility);
         motion?.removeEventListener("change", motionChange);

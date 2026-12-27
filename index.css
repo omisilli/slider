@@ -125,6 +125,16 @@
     transition: opacity 0.4s ease;
 }
 
+/* Before Swiper starts a slider — and in one that stands in for it, waiting
+   (aria-busy="true") — its row stands as it will: Swiper's own margins are
+   not there yet. */
+[data-pg-slider] .swiper:not(.swiper-initialized) > .swiper-wrapper {
+    gap: var(--pg-slider-space, 0px);
+}
+[data-pg-slider="banner"] .swiper[data-pg-slider-thumbs]:not(.swiper-initialized) > .swiper-wrapper {
+    justify-content: safe center;
+}
+
 /* The buttons and the dots hold no text to select: pressed again and again,
    they leave the page under them alone. */
 [data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next], [data-pg-slider-dots], [data-pg-slider-toggle], [data-pg-slider-down]) {
@@ -161,12 +171,18 @@
         height: var(--pg-slider-height, 500px);
     }
 }
-[data-pg-slider="banner"] .swiper-slide > .pg-imageGroup > :is(img, video, picture),
-[data-pg-slider] .pg-imageGroup > picture > img {
+[data-pg-slider="banner"] .swiper-slide > .pg-imageGroup > :is(img, video, picture) {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+/* Any type: a <picture>'s img fills it, and fits its box as the type says. */
+[data-pg-slider] .pg-imageGroup > picture > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: inherit;
 }
 [data-pg-slider="banner"] .swiper-slide > .pg-imageGroup::after {
     content: "";
@@ -545,23 +561,21 @@
         --pg-slider-card: 20vw;
     }
 }
-@media (max-width: 63.99rem) {
-    /* Swiper's own wrapper is content-box: the padding would make it
-       wider than the row. */
-    [data-pg-slider="cards"] > .swiper > .swiper-wrapper {
-        box-sizing: border-box;
-        gap: var(--pg-slider-space);
-        padding-inline: var(--pg-slider-edge);
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scrollbar-width: none;
-    }
-    [data-pg-slider="cards"] > .swiper > .swiper-wrapper::-webkit-scrollbar {
-        display: none;
-    }
-    [data-pg-slider="cards"] .swiper-slide {
-        width: var(--pg-slider-card);
-    }
+/* Until 64rem the browser scrolls the row. Swiper's own wrapper is
+   content-box: the padding would make it wider than the row. */
+[data-pg-slider="cards"] > .swiper > .swiper-wrapper {
+    box-sizing: border-box;
+    gap: var(--pg-slider-space);
+    padding-inline: var(--pg-slider-edge);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+[data-pg-slider="cards"] > .swiper > .swiper-wrapper::-webkit-scrollbar {
+    display: none;
+}
+[data-pg-slider="cards"] .swiper-slide {
+    width: var(--pg-slider-card);
 }
 @media (min-width: 64rem) {
     [data-pg-slider="cards"] {
@@ -569,6 +583,14 @@
     }
     [data-pg-slider="cards"] > .swiper {
         padding-inline: calc(var(--pg-slider-edge) + var(--pg-slider-side, 0px));
+    }
+    /* Swiper's from here: its wrapper as Swiper has it. */
+    [data-pg-slider="cards"] > .swiper > .swiper-wrapper {
+        box-sizing: content-box;
+        gap: 0;
+        padding-inline: 0;
+        overflow-x: visible;
+        overscroll-behavior-x: auto;
     }
     [data-pg-slider="cards"] .swiper-slide {
         width: calc((100% - (var(--pg-slider-cards) - 1) * var(--pg-slider-space)) / var(--pg-slider-cards));
@@ -637,7 +659,7 @@
 }
 /* The arrows: wherever they are in the root, side by side, squares. */
 [data-pg-slider="cards"] :is([data-pg-slider-prev], [data-pg-slider-next]) {
-    display: grid;
+    display: none;
     place-items: center;
     width: 2.5rem;
     height: 2.5rem;
@@ -661,9 +683,9 @@
     cursor: default;
 }
 /* Under 64rem nothing to press: the browser scrolls. */
-@media (max-width: 63.99rem) {
+@media (min-width: 64rem) {
     [data-pg-slider="cards"] :is([data-pg-slider-prev], [data-pg-slider-next]) {
-        display: none;
+        display: grid;
     }
 }
 
@@ -832,6 +854,10 @@
     flex-direction: column;
     justify-content: flex-end;
     height: auto;
+}
+/* A phone with the mouse at the foot: the words over it. */
+[data-pg-slider="hero"]:where(:has([data-pg-slider-down="mouse"])) > .swiper[data-pg-slider-text] {
+    bottom: 8.75rem;
 }
 @media (min-width: 64rem) {
     [data-pg-slider="hero"] > .swiper[data-pg-slider-text] {
@@ -1010,12 +1036,6 @@
         transform: translateY(-7px);
     }
 }
-/* hero, a phone: the words sit at the foot in the middle — over it. */
-@media (max-width: 63.99rem) {
-    [data-pg-slider="hero"]:has([data-pg-slider-down="mouse"]) > .swiper[data-pg-slider-text] {
-        bottom: 8.75rem;
-    }
-}
 
 /* ── columns: pictures flowing up and down, side by side ─────────────── */
 
@@ -1057,6 +1077,11 @@
 }
 [data-pg-slider="columns"] .swiper-slide {
     height: auto;
+}
+/* Before Swiper starts them: down the column, the second at its middle. */
+[data-pg-slider="columns"] [data-pg-slider-columns] > .swiper:not(.swiper-initialized) > .swiper-wrapper {
+    flex-direction: column;
+    transform: translateY(calc(50% - 1.5 * var(--pg-slider-tile, 13.125rem) - var(--pg-slider-space)));
 }
 /* The 1st, 3rd… column: half a step down — two whole pictures at its
    middle, the gap between them on the centre line. The 2nd, 4th…: one
@@ -1391,7 +1416,7 @@
     overflow: clip;
     box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.35);
 }
-[data-pg-slider="gallery"] [data-pg-slider-filter] .pg-imageGroup > img {
+[data-pg-slider="gallery"] [data-pg-slider-filter] .pg-imageGroup > :is(img, picture) {
     display: block;
     width: 100%;
     height: 100%;
@@ -1459,21 +1484,25 @@ html:has([data-pg-slider-viewer][open]) {
    be — around it, a press closes the dialog. */
 [data-pg-slider-viewer] .swiper-slide {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     height: 100%;
     padding: 3.5rem 0.75rem;
     box-sizing: border-box;
 }
+/* --pg-slider-shape, written by the package: width over height. Without it
+   — no width and height on the small picture — the box waits for its own. */
 [data-pg-slider-viewer] .pg-imageGroup {
     display: block;
+    width: calc((100dvh - var(--pg-slider-viewer-room, 7rem)) * var(--pg-slider-shape));
     max-width: 100%;
+    aspect-ratio: var(--pg-slider-shape);
 }
 [data-pg-slider-viewer] .pg-imageGroup > img {
     display: block;
-    width: auto;
+    width: 100%;
     height: auto;
-    max-width: 100%;
-    max-height: calc(100dvh - 7rem);
+    max-height: calc(100dvh - var(--pg-slider-viewer-room, 7rem));
 }
 [data-pg-slider-viewer] [data-pg-slider-viewer-count] {
     position: absolute;
@@ -1531,17 +1560,20 @@ html:has([data-pg-slider-viewer][open]) {
     outline-offset: 2px;
 }
 /* On a phone a finger moves them: the arrows would cover the picture. */
-@media (max-width: 47.99rem) {
+[data-pg-slider-viewer] :is([data-pg-slider-viewer-prev], [data-pg-slider-viewer-next]) {
+    display: none;
+}
+@media (min-width: 48rem) {
     [data-pg-slider-viewer] :is([data-pg-slider-viewer-prev], [data-pg-slider-viewer-next]) {
-        display: none;
+        display: grid;
     }
 }
 @media (min-width: 64rem) {
     [data-pg-slider-viewer] .swiper-slide {
         padding: 4rem 5rem;
     }
-    [data-pg-slider-viewer] .pg-imageGroup > img {
-        max-height: calc(100dvh - 8rem);
+    [data-pg-slider-viewer] {
+        --pg-slider-viewer-room: 8rem;
     }
 }
 @media (hover: hover) {
@@ -1633,7 +1665,7 @@ html:has([data-pg-slider-viewer][open]) {
     aspect-ratio: 1;
     overflow: clip;
 }
-[data-pg-slider="variants"] [data-pg-slider-swatches] .pg-imageGroup > img {
+[data-pg-slider="variants"] [data-pg-slider-swatches] .pg-imageGroup > :is(img, picture) {
     display: block;
     width: 100%;
     height: 100%;
@@ -1705,7 +1737,7 @@ html:has([data-pg-slider-viewer][open]) {
 [data-pg-slider="variants"] [data-pg-slider-swatches] .swiper-slide:has(> :not(.pg-imageGroup)) {
     border-radius: 50%;
 }
-[data-pg-slider="variants"] [data-pg-slider-swatches] .swiper-slide > :not(.pg-imageGroup) {
+[data-pg-slider="variants"] [data-pg-slider-swatches] .swiper-slide > :not(.pg-imageGroup, [data-pg-skeleton]) {
     display: block;
     aspect-ratio: 1;
     border-radius: 50%;

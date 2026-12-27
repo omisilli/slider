@@ -1,0 +1,976 @@
+/*
+ * The page's look, the same in the static and the React example: that of
+ * examples/static, with skeleton's grey in what the server sends.
+ *
+ * No data-pg-scrollbar-gutter: the column keeps 1.25rem to the screen's edge,
+ * wider than our bar's strip.
+ */
+
+:root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --fg: #18181b;
+    --muted: #6b6b72;
+    --line: #e4e4e0;
+    --red: #ff0033;
+    color-scheme: light;
+}
+/* Dark: as the switch says — or the system, its default. */
+:root[data-scheme="dark"] {
+    --bg: #111113;
+    --surface: #1b1b1f;
+    --fg: #ededef;
+    --muted: #9a9aa3;
+    --line: #2c2c31;
+    color-scheme: dark;
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+body {
+    font:
+        16px/1.6 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+}
+a {
+    color: inherit;
+}
+code {
+    font:
+        0.85em/1.4 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+    padding: 0.15em 0.4em;
+    border-radius: 0.35em;
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+main {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem 6rem;
+    display: grid;
+    gap: 4rem;
+}
+h1 {
+    font-size: 1.6rem;
+}
+h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+section > p,
+header > p {
+    color: var(--muted);
+    margin-bottom: 1rem;
+    max-width: 46rem;
+}
+.label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.75rem;
+}
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+.row a {
+    font-size: 0.85rem;
+    text-decoration: none;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--surface);
+}
+.row [aria-current="true"] {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+}
+/* 1 · The banner: the line over the picture is the site's. */
+.banner {
+    border-radius: 0.75rem;
+    overflow: clip;
+}
+.banner h2 {
+    margin: 0;
+    color: #fff;
+    font-weight: 300;
+    font-size: clamp(1.3rem, 4vw, 3.1rem);
+    line-height: 1.5;
+    text-shadow: 1px 1px 0 rgb(0 0 0 / 0.3);
+}
+/* The toggle shows what pressing it does: pause while moving,
+   play while held. */
+[data-pg-slider-toggle] .play,
+[data-pg-slider-toggle][aria-pressed="true"] .pause {
+    display: none;
+}
+[data-pg-slider-toggle][aria-pressed="true"] .play {
+    display: block;
+}
+/* Width, a switch on the wide ones: across the whole page — and
+   with data-pg-slider-contain, the inside in a middle 120rem. */
+.bleed {
+    margin-inline: calc(50% - 50vw);
+    border-radius: 0;
+}
+.switches {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+}
+.row > span {
+    min-width: 7.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+/* 2 · The backdrop: the salon's gold — a gradient through the
+   letters, the buttons and the bar. */
+.salon {
+    --gold: linear-gradient(45deg, #b16c0d 0%, #dab44f 7%, #fdf080 33%, #e4c45c 66%, #f1db6f 75%, #dab44f 90%, #b16c0d 100%);
+    --pg-slider-shade: rgb(0 0 0 / 0.35);
+    border-radius: 0.75rem;
+    overflow: clip;
+}
+.salon [data-pg-slider-content] {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    padding: 4.5rem 1.25rem 5rem;
+}
+/* The gold is painted inside the box: the italic's last stroke
+   leans out of it, so the box is a little wider. */
+.salon h2 {
+    margin: 0;
+    padding-inline: 0.2em;
+    font:
+        italic 400 clamp(3rem, 10vw, 7.5rem) / 1.1 "Snell Roundhand",
+        "Segoe Script",
+        "Brush Script MT",
+        cursive;
+    text-align: center;
+    background: var(--gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.salon .actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+}
+.salon .actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.35rem;
+    background: var(--gold);
+    color: #000;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 1px 6px 0 rgb(32 33 36 / 0.28);
+}
+.salon .actions svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: currentColor;
+}
+.salon [data-pg-slider-dots] .swiper-pagination-progressbar-fill {
+    background: var(--gold);
+}
+@media (min-width: 80rem) {
+    .salon [data-pg-slider-content] {
+        padding: 8.75rem 1.75rem;
+    }
+    .salon .actions {
+        flex-direction: row;
+    }
+}
+@media (hover: hover) {
+    .salon .actions a:hover {
+        filter: brightness(1.08);
+    }
+}
+/* 3 · The side slider: rose controls, a rounded picture with a
+   soft shadow from 64rem on. */
+.roses {
+    --pg-slider-accent: #e89ea4;
+}
+.roses h2 {
+    margin: 0 0 0.5rem;
+    padding-inline: 0.15em;
+    font:
+        italic 400 clamp(1.6rem, 5vw, 2.6rem) / 1.3 "Snell Roundhand",
+        "Segoe Script",
+        "Brush Script MT",
+        cursive;
+}
+.roses [data-pg-slider-content] p {
+    color: var(--fg);
+    margin: 0;
+}
+.roses > .swiper {
+    border-radius: 0.75rem;
+}
+@media (min-width: 64rem) {
+    .roses > .swiper {
+        border-radius: 2.2rem;
+        box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.3);
+    }
+    .roses :is([data-pg-slider-prev], [data-pg-slider-next], [data-pg-slider-toggle]) {
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border-radius: 50%;
+        border: 0;
+        background: #e89ea4;
+        color: #fff;
+    }
+    .roses [data-pg-slider-arrow] {
+        height: 1rem;
+    }
+}
+@media (hover: hover) {
+    .roses :is([data-pg-slider-prev], [data-pg-slider-next], [data-pg-slider-toggle]):hover {
+        opacity: 0.8;
+    }
+}
+/* 4 · The columns: rounded pictures, a quiet outlined link. */
+.flow .swiper-slide > .pg-imageGroup {
+    border-radius: 0.7rem;
+}
+.flow h2 {
+    margin: 0 0 0.5rem;
+    font-weight: 400;
+    font-size: clamp(1.3rem, 4vw, 2.8rem);
+    letter-spacing: 0.02em;
+}
+.flow [data-pg-slider-content] p {
+    margin: 0 0 1.5rem;
+    max-width: 28rem;
+}
+.flow .more {
+    display: inline-flex;
+    padding: 0.6rem 1rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+@media (hover: hover) {
+    .flow .more:hover {
+        background: color-mix(in srgb, var(--fg) 8%, transparent);
+    }
+}
+/* 5 · The cards: across the whole page, as in a shop's row. */
+.shelf {
+    --pg-slider-accent: var(--red);
+}
+.shelf .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-inline: calc(var(--pg-slider-edge) + var(--pg-slider-side, 0px));
+}
+.shelf h2 {
+    margin: 0;
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-weight: 600;
+}
+.shelf .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+.shelf .tools > div {
+    display: flex;
+    gap: 5px;
+}
+.shelf .tools a {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+.shelf .swiper-slide {
+    border-radius: 15px;
+    overflow: clip;
+}
+.shelf .swiper-slide p {
+    margin: 0;
+    color: #fff;
+    font-weight: 600;
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    text-shadow: 0 0 2px #000;
+}
+@media (min-width: 64rem) {
+    .shelf .head {
+        margin-bottom: 2rem;
+    }
+}
+@media (hover: hover) {
+    .shelf .tools a:hover {
+        color: var(--fg);
+    }
+}
+/* 6 · Cards that grow: a dark band, two rows, as in a store. */
+.arcade {
+    padding-block: 1.25rem;
+    background: #120708;
+    color: #fff;
+}
+.arcade .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-inline: calc(var(--pg-slider-edge) + var(--pg-slider-side, 0px));
+}
+.arcade h2 {
+    margin: 0;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-weight: 500;
+}
+.arcade .head a {
+    color: rgb(255 255 255 / 0.7);
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+.arcade .swiper-slide {
+    border-radius: 8px;
+    box-shadow: 0 1px 6px 0 rgb(32 33 36 / 0.28);
+}
+.arcade .swiper-slide > a {
+    border-radius: 8px;
+    overflow: clip;
+}
+.arcade .swiper-slide p {
+    margin: 10px;
+    font-size: clamp(0.875rem, 2vw, 1rem);
+}
+/* The second row: one card fewer across. */
+@media (min-width: 64rem) {
+    .arcade {
+        padding-block: 2.5rem;
+    }
+    .arcade .devices {
+        --pg-slider-cards: 3;
+    }
+}
+@media (min-width: 80rem) {
+    .arcade .devices {
+        --pg-slider-cards: 4;
+    }
+}
+@media (min-width: 96rem) {
+    .arcade .devices {
+        --pg-slider-cards: 5;
+    }
+}
+@media (hover: hover) {
+    .arcade .head a:hover {
+        color: #fff;
+    }
+}
+/* 7 · The hero: a whole screen, across the page. */
+.stage {
+}
+.stage .kicker {
+    margin: 0 0 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+.stage h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 2rem;
+    letter-spacing: 0.5px;
+    text-shadow: 0.5px 0.1px 2px rgb(0 0 0 / 0.2);
+}
+@media (min-width: 64rem) {
+    .stage h3 {
+        font-size: 1.1875rem;
+    }
+}
+/* 8 · The gallery: a product card, its pictures on the left. */
+.product {
+    display: flex;
+    flex-direction: column;
+    margin-inline: calc(50% - 50vw);
+    border-block: 1px solid var(--line);
+    background: var(--surface);
+    overflow: clip;
+}
+.product .pictures {
+    min-width: 0;
+}
+.product .facts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9375rem;
+    min-width: 0;
+    padding-block: 0.9375rem;
+}
+.product .facts > :not(.swatches) {
+    margin: 0;
+    padding-inline: 0.9375rem;
+}
+.product h3 {
+    font-size: 1.5625rem;
+    font-weight: 600;
+}
+.product .facts p {
+    line-height: 1.5;
+}
+.product .swatches {
+    display: flex;
+    gap: 0.3125rem;
+    /* Room for the focus ring: a row that scrolls clips what
+       is past its padding. */
+    margin-block: -0.25rem;
+    padding: 0.25rem 0.9375rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.product .swatches span:not(.pg-imageGroup, [data-pg-skeleton]) {
+    display: block;
+    background: var(--swatch);
+}
+@media (min-width: 48rem) {
+    .product {
+        flex-direction: row;
+        margin-inline: 0;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+    }
+    .product .pictures {
+        flex: 0 0 22.875rem;
+        border-right: 1px solid var(--line);
+    }
+    .product .facts {
+        flex: 1;
+        gap: 1.25rem;
+        padding-block: 1.25rem;
+    }
+    .product .facts > :not(.swatches),
+    .product .swatches {
+        padding-inline: 1.25rem;
+    }
+}
+@media (min-width: 64rem) {
+    .product .facts {
+        gap: 1.5625rem;
+        padding-block: 1.5625rem;
+    }
+    .product .facts > :not(.swatches),
+    .product .swatches {
+        padding-inline: 1.5625rem;
+    }
+}
+.types {
+    display: grid;
+    gap: 0.25rem;
+    padding-left: 1.25rem;
+    color: var(--muted);
+}
+/* The colour-scheme switch. */
+.scheme {
+    display: inline-flex;
+    width: fit-content;
+    gap: 0.25rem;
+    margin-top: 1rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.scheme button {
+    padding: 0.35rem 0.8rem;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: none;
+    cursor: pointer;
+}
+.scheme button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--fg);
+}
+/* 9 · The gallery's other form: the small pictures in a column
+   at the big one's left from 64rem — a screen's choice, so CSS's
+   --pg-slider-thumbs-at — a row under it on a phone. */
+.listing {
+    display: grid;
+    gap: 1.5rem;
+    --pg-slider-ratio: 4 / 5;
+    --pg-slider-accent: var(--fg);
+}
+/* A grid's item is as wide as what it holds unless told: the
+   sliders in it are as wide as it. */
+.listing .pictures {
+    min-width: 0;
+}
+.listing .swiper:not([data-pg-slider-thumbs]) {
+    border-radius: 0.75rem;
+}
+.listing [data-pg-slider-thumbs] .swiper-slide {
+    border-radius: 0.5rem;
+}
+.listing .facts {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    min-width: 0;
+}
+.listing h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+.listing .price {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+.listing .facts p {
+    color: var(--muted);
+}
+.listing .swatches {
+    display: flex;
+    gap: 0.3125rem;
+}
+.listing .swatches span:not(.pg-imageGroup, [data-pg-skeleton]) {
+    display: block;
+    background: var(--swatch);
+}
+.listing .buy {
+    padding: 0.9rem 1.5rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--bg);
+    background: var(--fg);
+    cursor: pointer;
+}
+@media (min-width: 64rem) {
+    .listing {
+        grid-template-columns: minmax(0, 1fr) 20rem;
+        gap: 2.5rem;
+        --pg-slider-thumbs-at: side;
+    }
+}
+/* 10 · The banner with small pictures: no veil, white half
+   rounds for arrows at the picture's edges, dashes for dots. */
+.nursery[data-pg-slider] {
+    --pg-slider-shade: transparent;
+    --pg-slider-ratio: 5 / 4;
+    --pg-slider-accent: var(--fg);
+}
+.nursery[data-pg-slider] [data-pg-slider-dots] .swiper-pagination-bullet {
+    width: 0.8125rem;
+    height: 2px;
+    border-radius: 0;
+}
+.nursery[data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next]) {
+    display: none;
+}
+@media (min-width: 64rem) {
+    .nursery[data-pg-slider] {
+        --pg-slider-ratio: 1920 / 585;
+        --pg-slider-height: auto;
+    }
+    .nursery[data-pg-slider] .swiper[data-pg-slider-thumbs] {
+        border-radius: 0 0 0.375rem 0.375rem;
+        background: var(--surface);
+        box-shadow: 0 1px 2px 0 rgb(85 85 85 / 0.5);
+    }
+    .nursery[data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next]) {
+        display: grid;
+        align-items: center;
+        width: 4.375rem;
+        height: 4.375rem;
+        /* Not the half's middle: a little towards the page's edge,
+           where the eye looks for it. */
+        padding: 0 1.125rem;
+        border: 1px solid #767676;
+        border-radius: 50%;
+        background: #fff;
+        color: rgb(0 0 0 / 0.8);
+        box-shadow: -2px 0 1px 0 rgb(0 0 0 / 0.15);
+    }
+    .nursery[data-pg-slider] [data-pg-slider-prev] {
+        left: calc(var(--pg-slider-side, 0px) - 2.1875rem);
+        justify-items: end;
+    }
+    .nursery[data-pg-slider] [data-pg-slider-next] {
+        right: calc(var(--pg-slider-side, 0px) - 2.1875rem);
+        justify-items: start;
+    }
+    .nursery[data-pg-slider] [data-pg-slider-arrow] {
+        height: 1rem;
+    }
+}
+.nursery[data-pg-slider] :is([data-pg-slider-prev], [data-pg-slider-next]):active {
+    background: #ddd;
+}
+/* 11 · Product cards: two across on a phone, three from 64rem;
+   the photos on white, as a shop shows them. */
+.watches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 0.75rem;
+}
+.watch {
+    --pg-slider-accent: var(--fg);
+}
+/* White once the photo is there: until then the box's grey. */
+.watch .pg-imageGroup:has([data-pg-image-state]) {
+    background: #fff;
+}
+.watch .facts {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+}
+.watch .facts p {
+    margin: 0;
+}
+.watch .brand {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+.watch .name {
+    color: inherit;
+    text-decoration: none;
+}
+.watch .code {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+.watch .price {
+    font-weight: 600;
+}
+@media (min-width: 64rem) {
+    .watches {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 3rem 1.5rem;
+    }
+}
+@media (hover: hover) {
+    .watch .name:hover {
+        text-decoration: underline;
+    }
+}
+/* 12 · Cards with sizes: two across on a phone, three from 64rem;
+   dots for colours. */
+.outfits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 0.75rem;
+}
+.outfit {
+    --pg-slider-ratio: 2 / 3;
+    --pg-slider-swatch: 1.75rem;
+    --pg-slider-accent: var(--fg);
+}
+.outfit .pg-imageGroup > :is(img, picture) {
+    object-fit: cover;
+}
+.outfit [data-pg-slider-sizes] p {
+    font-weight: 600;
+}
+.outfit .facts {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+}
+.outfit .facts p {
+    margin: 0;
+}
+.outfit .name {
+    color: inherit;
+    text-decoration: none;
+}
+.outfit .price {
+    color: var(--red);
+    font-weight: 600;
+}
+.outfit .price s {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 0.85em;
+}
+.sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+@media (min-width: 64rem) {
+    .outfits {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 3rem 1.25rem;
+    }
+}
+@media (hover: hover) {
+    .outfit .name:hover {
+        text-decoration: underline;
+    }
+}
+
+/* ---------- The skeleton every site of ours stands on ---------- */
+
+/* The page above, the footer below, at the screen's bottom however short the
+   page is. */
+.pg-body {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+/* What goes across the whole page stays in it. */
+.pg-bodyUp {
+    width: 100%;
+    flex: 1;
+    position: relative;
+    overflow-x: clip;
+}
+.pg-bodyDown {
+    width: 100%;
+    overflow: hidden;
+}
+.foot {
+    padding: 2rem 1.25rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+}
+/* The browser's own bar (?bar=0): its room is kept while a picture is open. */
+:root:not(:has([data-pg-scrollbar=""])) {
+    scrollbar-gutter: stable;
+}
+
+/* ---------- On their way ---------- */
+
+/* The line at the top, above the window a picture opens in too: a popover, put
+   on the top layer as each wait starts (see ask). The browser's popover look
+   taken off. */
+.line {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    bottom: auto;
+    overflow: hidden;
+}
+
+/* A picture's box shines until its file is there, or has failed: image marks
+   the picture. Its corners are the box's own. */
+.pg-imageGroup {
+    --pg-skeleton-radius: 0px;
+}
+[data-pg-skeleton]:has([data-pg-image-state]) {
+    background-image: none;
+    animation: none;
+}
+/* The window's ground is dark: a lighter grey. */
+[data-pg-slider-viewer] {
+    --pg-image-placeholder: rgb(127 127 127 / 0.35);
+    --pg-skeleton-shine: rgb(200 200 200 / 0.25);
+}
+/* While a film is on its way — data-pg-slider-loading, slider's mark — a shine
+   over its cover, which goes dim. The cover not there yet, its own grey
+   shines. */
+.wait {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --pg-skeleton-color: rgb(0 0 0 / 0.25);
+    --pg-skeleton-shine: rgb(255 255 255 / 0.4);
+    --pg-skeleton-radius: 0px;
+    transition: opacity 0.2s;
+}
+.wait:not(.pg-imageGroup:has([data-pg-image-state]) > [data-pg-slider-loading] + .wait) {
+    display: none;
+}
+@starting-style {
+    .wait {
+        opacity: 0;
+    }
+}
+
+/* The sliders before the data: the package's own classes, so the package lays
+   them out as it will the real ones; here only how long each line is. */
+[data-pg-skeleton="text"] {
+    --pg-skeleton-lines: var(--lines, 1);
+    --pg-skeleton-last: var(--last, 100%);
+    width: var(--long, auto);
+    max-width: 100%;
+    /* A line with side padding of its own: the bars only where its words go. */
+    mask-origin: content-box;
+    mask-clip: content-box;
+}
+@media (min-width: 40rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--lines-40, var(--lines, 1));
+    }
+}
+@media (min-width: 48rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--lines-48, var(--lines-40, var(--lines, 1)));
+    }
+}
+@media (min-width: 64rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--lines-64, var(--lines-48, var(--lines-40, var(--lines, 1))));
+    }
+}
+@media (min-width: 80rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--lines-80, var(--lines-64, var(--lines-48, var(--lines-40, var(--lines, 1)))));
+    }
+}
+/* The film's words stand in the middle until 64rem: the short last line too. */
+.stage .kicker[data-pg-skeleton] {
+    margin-inline: auto;
+}
+.stage h3[data-pg-skeleton] {
+    --last-at: center;
+    mask-position:
+        left top,
+        var(--last-at) calc(100% - (1lh - var(--pg-skeleton-line, 0.6lh)) / 2);
+}
+@media (min-width: 64rem) {
+    .stage .kicker[data-pg-skeleton] {
+        margin-inline: 0;
+    }
+    .stage h3[data-pg-skeleton] {
+        --last-at: left;
+    }
+}
+/* Over a picture, on its grey. */
+:is(.banner, .salon, .stage, .shelf .swiper) [data-pg-skeleton="text"],
+.salon .actions [data-pg-skeleton] {
+    --pg-skeleton-color: rgb(255 255 255 / 0.35);
+    --pg-skeleton-shine: rgb(255 255 255 / 0.3);
+}
+.salon h2[data-pg-skeleton] {
+    background: linear-gradient(100deg, transparent 30%, var(--pg-skeleton-shine) 50%, transparent 70%) 150% 0 / 200% 100% no-repeat var(--pg-skeleton-color);
+}
+.salon .actions [data-pg-skeleton] {
+    width: var(--long);
+    height: 2.44rem;
+    border-radius: 0.35rem;
+}
+/* In the dark, under a slider's shade: a lighter grey, or it would not show. */
+:root[data-scheme="dark"] :is(.banner, .salon, .flow, .shelf, .stage) .pg-imageGroup {
+    --pg-skeleton-color: rgb(127 127 127 / 0.35);
+    --pg-image-placeholder: rgb(127 127 127 / 0.35);
+}
+/* The arrows come with the slider; beside the words, a grey one stands for
+   each. */
+[aria-busy="true"] .tools > div,
+.roses[aria-busy="true"] [data-pg-slider-controls] {
+    visibility: hidden;
+}
+@media (min-width: 64rem) {
+    .roses[aria-busy="true"] [data-pg-slider-controls] {
+        visibility: visible;
+    }
+}
+.arcade {
+    --pg-skeleton-color: rgb(255 255 255 / 0.14);
+    --pg-skeleton-shine: rgb(255 255 255 / 0.1);
+    --pg-image-placeholder: rgb(255 255 255 / 0.14);
+}
+.flow .more[data-pg-skeleton] {
+    display: block;
+    width: 6.95rem;
+    height: 2.765rem;
+    border-color: transparent;
+}
+.swatches > [data-pg-skeleton] {
+    width: 3.125rem;
+    height: 3.125rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-clip: content-box;
+    padding: 5px;
+}
+/* The small pictures at the side: slider's script puts them there, so on the
+   grey it is written here. */
+@media (min-width: 64rem) {
+    .listing[aria-busy="true"] .pictures {
+        display: grid;
+        grid-template-columns: 5rem minmax(0, 1fr);
+        gap: 1rem;
+    }
+    .listing[aria-busy="true"] .swiper {
+        grid-area: 1 / 2;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+    .listing[aria-busy="true"] .swiper[data-pg-slider-thumbs] {
+        --pg-slider-space: 10px;
+        grid-column: 1;
+        contain: size;
+        padding: 0;
+    }
+    .listing[aria-busy="true"] [data-pg-slider-thumbs] .swiper-wrapper {
+        flex-direction: column;
+    }
+    .listing[aria-busy="true"] [data-pg-slider-thumbs] .swiper-slide {
+        width: 100%;
+        height: auto;
+    }
+}
+.buy[data-pg-skeleton] {
+    height: 3.4rem;
+    background-color: var(--pg-skeleton-color, rgb(127 127 127 / 0.15));
+    cursor: default;
+}
+.outfit [data-pg-slider-swatches] [data-pg-skeleton] {
+    aspect-ratio: 1;
+    min-height: 0;
+    border-radius: 50%;
+    background-color: var(--pg-skeleton-color, rgb(127 127 127 / 0.15));
+    box-shadow: none;
+}
+.outfit [data-pg-slider-sizes] a[data-pg-skeleton] {
+    border-color: transparent;
+}
