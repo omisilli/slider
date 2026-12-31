@@ -38,9 +38,9 @@ From this package's own address, pinned to a release — an npm release
 never changes, so the page and the code always match:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.5.1/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/slider@1.5.2/index.css" />
 <script type="module">
-    import { initSlider } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.5.1/dist/index.js";
+    import { initSlider } from "https://cdn.jsdelivr.net/npm/@plusguard/slider@1.5.2/dist/index.js";
     initSlider();
 </script>
 ```
