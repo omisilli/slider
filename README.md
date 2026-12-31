@@ -697,7 +697,11 @@ styles on the slider the same way.
 
 ## The keyboard and screen readers
 
-The arrow keys move a slider while it is on screen. Swiper's
+The arrow keys move one slider, however many are on the page: the one last
+used — pressed, dragged, moved with two fingers on a trackpad, reached by
+Tab — while at least half of it is on screen; else the one that takes up the
+most of the screen. Under an open layer (a dialog, a story, a menu over the
+page) none moves. Swiper's
 accessibility module is on: the slider is a "carousel", each slide a
 "slide" called "2 / 5", the change is said in a live region while nothing
 moves by itself. The arrows' `aria-label` is what is heard — write it in

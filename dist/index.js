@@ -145,8 +145,8 @@
  * Screen widths are Tailwind's: sm 40rem, md 48rem, lg 64rem, xl 80rem,
  * 2xl 96rem.
  *
- * Swiper is given the keyboard (arrow keys while the slider is on screen)
- * and its accessibility module (carousel roles, "2 / 5" on each slide, a
+ * Swiper is given the keyboard (arrow keys: the slider last used, or the
+ * largest on screen; none under an open layer) and its accessibility module (carousel roles, "2 / 5" on each slide, a
  * live region). Images: loading="lazy" on the img; the next and previous
  * slides' load ahead — once the slider is a screen away or nearer.
  */
@@ -766,6 +766,8 @@ function add(root, sights, nears) {
     });
     if (root.getAttribute(ROOT) === "cards")
         swipers.forEach((swiper) => along(swiper, s, edge(swiper, s)));
+    if (root.getAttribute(ROOT) === "cards")
+        swipers.forEach((swiper) => still(swiper, s));
     // Pressed twice quickly, a button selects the text around it.
     on(root, "mousedown", (e) => {
         if (e.detail > 1 && e.target.closest(`[${PREV}], [${NEXT}], [${DOTS}], [${TOGGLE}], [${DOWN}]`))
@@ -1008,6 +1010,22 @@ function along(swiper, s, done) {
         clearTimeout(rest);
         el.removeEventListener("wheel", wheel);
     });
+}
+/* cards: focus on a card — by Tab, or coming back as a story or a dialog
+   closes — moves the row only for one not wholly in sight. Swiper by itself
+   takes every one to the start. Heard on the root: before Swiper, on the row. */
+function still(swiper, s) {
+    const focus = (e) => {
+        const slide = e.target.closest(".swiper-slide");
+        const a11y = swiper.params.a11y;
+        if (!slide || !a11y || !swiper.el.contains(slide))
+            return;
+        const card = slide.getBoundingClientRect();
+        const row = swiper.el.getBoundingClientRect();
+        a11y.scrollOnFocus = card.left < row.left - 1 || card.right > row.right + 1;
+    };
+    s.root.addEventListener("focus", focus, true);
+    s.off.push(() => s.root.removeEventListener("focus", focus, true));
 }
 const STEP = "data-pg-slider-step";
 // What an arrow covers at each end, when it shows.
@@ -1327,9 +1345,6 @@ function more(row, on, s) {
 let viewer = null;
 let shown = null;
 let backTo = null;
-/* Swiper's keys listen on the whole page: while the dialog is open, the
-   sliders under it are given none. */
-let keysOff = [];
 function viewerOf() {
     if (viewer?.isConnected)
         return viewer;
@@ -1352,11 +1367,6 @@ function viewerOf() {
         if (at >= 0)
             backTo?.(at);
         backTo = null;
-        keysOff.forEach((swiper) => {
-            if (!swiper.destroyed)
-                swiper.keyboard.enable();
-        });
-        keysOff = [];
     });
     document.body.append(dialog);
     viewer = dialog;
@@ -1420,8 +1430,6 @@ function zoomOf(root, main, on) {
             return slide;
         }));
         dialog.showModal();
-        keysOff = [...sliders.values()].flatMap((sl) => sl.swipers).filter((sw) => !sw.destroyed && sw.keyboard?.enabled);
-        keysOff.forEach((sw) => sw.keyboard.disable());
         shown = new Swiper(dialog.querySelector(".swiper"), {
             initialSlide: start,
             spaceBetween: 24,
@@ -1478,6 +1486,77 @@ function near(s) {
         for (let i = swiper.activeIndex - each; i < swiper.activeIndex + across + each; i++)
             swiper.slides[swiper.params.loop ? ((i % count) + count) % count : i]?.querySelector('[loading="lazy"]')?.removeAttribute("loading");
     });
+}
+/* ---------- The arrow keys: one slider at a time ---------- */
+/* Swiper's keys listen on the whole page, and every slider on screen would
+   answer. Before a key reaches them, all but one are switched off: the slider
+   last used — pressed, dragged, moved by the wheel, reached by Tab — while it
+   is on screen; else the one that takes up most of it. */
+let used = null;
+let keysOff = [];
+/* The part of the slider that is on screen; 0 with a layer over it. */
+function onScreen(root) {
+    const r = root.getBoundingClientRect();
+    const [left, right] = [Math.max(r.left, 0), Math.min(r.right, innerWidth)];
+    const [top, bottom] = [Math.max(r.top, 0), Math.min(r.bottom, innerHeight)];
+    if (right <= left || bottom <= top)
+        return { area: 0, most: false };
+    // An open layer — a dialog, a story, a menu — is what the middle shows.
+    const open = [0.25, 0.5, 0.75].some((at) => {
+        const el = document.elementFromPoint(left + (right - left) * at, (top + bottom) / 2);
+        return !!el && (root.contains(el) || el.contains(root));
+    });
+    if (!open)
+        return { area: 0, most: false };
+    const area = (right - left) * (bottom - top);
+    return { area, most: area >= Math.min(r.width * r.height, innerWidth * innerHeight) / 2 };
+}
+function keyOwner(able, focus) {
+    // The keys are the layer's: a modal one, or one the focus is in.
+    const layers = [...document.querySelectorAll("dialog:modal"), focus?.closest('dialog, [role="dialog"], [aria-modal="true"]')];
+    const seen = [...able]
+        .filter(([root]) => layers.every((layer) => !layer || layer.contains(root)))
+        .map(([root, swiper]) => ({ root, swiper, ...onScreen(root) }))
+        .filter((one) => one.area > 0);
+    for (let el = used; el; el = el.parentElement?.closest(`[${ROOT}]`) ?? null) {
+        const last = seen.find((one) => one.root === el && one.most);
+        if (last)
+            return last.swiper;
+    }
+    return seen.sort((a, b) => b.area - a.area)[0]?.swiper;
+}
+function onUse(e) {
+    if (e instanceof WheelEvent && !e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY))
+        return;
+    const root = e.target instanceof Element ? e.target.closest(`[${ROOT}]`) : null;
+    if (root)
+        used = root;
+}
+function onKey(e) {
+    if (!/^(Arrow|Page)/.test(e.key))
+        return;
+    keysOff.forEach((swiper) => {
+        if (!swiper.destroyed)
+            swiper.keyboard.enable();
+    });
+    // One the site itself has switched off stays off.
+    const all = [...sliders.values()].flatMap((s) => s.swipers.filter((sw) => !sw.destroyed && sw.keyboard?.enabled).map((sw) => [s.root, sw]));
+    // With nowhere to go it does not take the keys from another.
+    const owner = keyOwner(new Map(all.filter(([, sw]) => !sw.isLocked && sw.slides.length > 1)), e.target instanceof Element ? e.target : null);
+    keysOff = all.map(([, sw]) => sw).filter((sw) => sw !== owner);
+    keysOff.forEach((sw) => sw.keyboard.disable());
+}
+/* On the window, on the way down: before Swiper's own, on the document. */
+const USES = ["pointerdown", "focusin", "wheel"];
+function listenKeys() {
+    USES.forEach((type) => window.addEventListener(type, onUse, { capture: true, passive: true }));
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+        USES.forEach((type) => window.removeEventListener(type, onUse, true));
+        window.removeEventListener("keydown", onKey, true);
+        used = null;
+        keysOff = [];
+    };
 }
 function remove(s) {
     if (s.clock?.timer != null)
@@ -1599,6 +1678,7 @@ export function initSlider() {
     motion?.addEventListener("change", motionChange);
     // cards: across 64rem, Swiper comes on or goes.
     wide?.addEventListener("change", scan);
+    const unlisten = listenKeys();
     scan();
     return () => {
         if (live !== self)
@@ -1611,6 +1691,7 @@ export function initSlider() {
         document.removeEventListener("visibilitychange", visibility);
         motion?.removeEventListener("change", motionChange);
         wide?.removeEventListener("change", scan);
+        unlisten();
         sliders.forEach(remove);
     };
 }
