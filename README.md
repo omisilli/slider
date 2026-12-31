@@ -648,6 +648,9 @@ an arrow pressed with the mouse or a finger does not hold it.
   more than five seconds, a slider should have one.
 - **From code, or a React prop:** `data-pg-slider-paused` on the root —
   `pauseSlider(el)` and `playSlider(el)` write it; the toggle shows it.
+- **On under the mouse too:** `data-pg-slider-hover="go"` on the root — the
+  toggle alone decides. For a banner with little to read, where the mouse
+  often rests; a key in it still holds it.
 - **Reduced motion:** it starts held, and every move is instant; the
   toggle is there to let it go on.
 
@@ -715,6 +718,7 @@ number ("Go to slide {{index}}").
 | `data-pg-slider` | the root | The type: `banner`, `backdrop`, `side`, `cards`, `columns`, `hero`, `gallery`, `variants` |
 | `data-pg-slider-autoplay` | the root | ms on each slide; none: it waits for a hand |
 | `data-swiper-autoplay` | a slide | Swiper's own: ms on this slide alone |
+| `data-pg-slider-hover` | the root | `go` — it moves on under the mouse too |
 | `data-pg-slider-films` | the root | `end` — a film's slide stays until its film has run |
 | `data-pg-slider-loop` | the root | Round and round |
 | `data-pg-slider-speed` | the root | ms a move takes (600; 0 with reduced motion) |

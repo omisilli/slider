@@ -261,6 +261,7 @@ export function Banner({
     dots = "dynamic",
     autoplay = 5000,
     loop = true,
+    hover,
     paused,
     first,
     contain,
@@ -273,6 +274,8 @@ export function Banner({
     dots?: Dots;
     autoplay?: number | false;
     loop?: boolean;
+    /* go: the mouse on it does not hold it. */
+    hover?: "go";
     paused?: boolean;
 }) {
     return (
@@ -284,6 +287,7 @@ export function Banner({
             data-pg-slider-contain={flag(contain)}
             data-pg-slider-autoplay={autoplay || undefined}
             data-pg-slider-loop={flag(loop)}
+            data-pg-slider-hover={hover}
             data-pg-slider-paused={flag(paused)}
         >
             <div className="swiper">
@@ -1237,7 +1241,7 @@ export default function InPractice() {
                         <section>
                             <p className="label">1 · Banner</p>
                             <h2>One slide across: arrows, dots, moving by itself</h2>
-                            <p><code>data-pg-slider="banner"</code> and Swiper's own markup inside. Every five seconds it moves on (<code>data-pg-slider-autoplay="5000"</code>); it holds under the mouse, while a key is in it, off screen and in a hidden tab. The button at the bottom right holds it until pressed again — with reduced motion it starts held. Arrow keys move it while it is on screen.</p>
+                            <p><code>data-pg-slider="banner"</code> and Swiper's own markup inside. Every five seconds it moves on (<code>data-pg-slider-autoplay="5000"</code>); it holds under the mouse, while a key is in it, off screen and in a hidden tab. The button at the bottom right holds it until pressed again — with reduced motion it starts held. Arrow keys move it while it is on screen. <code>data-pg-slider-hover="go"</code>: on under the mouse too.</p>
                             <div className="switches">
                                 <Row label="Width">
                                     <Switch query={query} name="width-banner" value="">in the page</Switch>
@@ -1254,6 +1258,10 @@ export default function InPractice() {
                                     <Switch query={query} name="autoplay" value="">every 5 s</Switch>
                                     <Switch query={query} name="autoplay" value="off">no — waits for a hand</Switch>
                                 </Row>
+                                <Row label="Under the mouse">
+                                    <Switch query={query} name="hover" value="">holds</Switch>
+                                    <Switch query={query} name="hover" value="go">goes on</Switch>
+                                </Row>
                                 <Row label="At the end">
                                     <Switch query={query} name="loop" value="">round again</Switch>
                                     <Switch query={query} name="loop" value="off">stops</Switch>
@@ -1266,6 +1274,7 @@ export default function InPractice() {
                                     slides={data.BANNERS}
                                     dots={(get("dots") || "dynamic") as Dots}
                                     autoplay={get("autoplay") === "off" ? false : 5000}
+                                    hover={get("hover") === "go" ? "go" : undefined}
                                     loop={get("loop") !== "off"}
                                     {...width("banner")}
                                 />

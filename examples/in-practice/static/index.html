@@ -104,6 +104,7 @@
                             (<code>data-pg-slider-autoplay="5000"</code>); it holds under the mouse, while a key is in it,
                             off screen and in a hidden tab. The button at the bottom right holds it until pressed again —
                             with reduced motion it starts held. Arrow keys move it while it is on screen.
+                            <code>data-pg-slider-hover="go"</code>: on under the mouse too.
                         </p>
                         <div class="switches">
                             <div class="row">
@@ -123,6 +124,11 @@
                                 <span>By itself</span>
                                 <a data-key="autoplay" data-value="">every 5 s</a>
                                 <a data-key="autoplay" data-value="off">no — waits for a hand</a>
+                            </div>
+                            <div class="row">
+                                <span>Under the mouse</span>
+                                <a data-key="hover" data-value="">holds</a>
+                                <a data-key="hover" data-value="go">goes on</a>
                             </div>
                             <div class="row">
                                 <span>At the end</span>
@@ -2094,6 +2100,7 @@
             const banner = answer("banner").querySelector(".banner");
             banner.querySelector("[data-pg-slider-dots]").setAttribute("data-pg-slider-dots", query.get("dots") || "dynamic");
             if (query.get("autoplay") === "off") banner.removeAttribute("data-pg-slider-autoplay");
+            if (query.get("hover") === "go") banner.setAttribute("data-pg-slider-hover", "go");
             if (query.get("loop") === "off") banner.removeAttribute("data-pg-slider-loop");
             if (query.get("effect") === "fade") answer("salon").querySelector(".salon").setAttribute("data-pg-slider-effect", "fade");
             const stage = answer("stage").querySelector(".stage");

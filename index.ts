@@ -109,6 +109,8 @@
  *                             it, off screen and in a hidden tab; with
  *                             reduced motion it starts held. One slide's
  *                             own: data-swiper-autoplay="3000" on it
+ *   data-pg-slider-hover      go: it goes on under the mouse — the toggle,
+ *                             a key in it and the rest still hold it
  *   data-pg-slider-films      end: a slide with a film stays until the film
  *                             has run — the next one is in as it ends; a
  *                             picture, the autoplay's ms. A film that
@@ -171,6 +173,8 @@ const LOOP = "data-pg-slider-loop";
 const SPEED = "data-pg-slider-speed";
 const EFFECT = "data-pg-slider-effect";
 const PAUSED = "data-pg-slider-paused";
+/* go: the mouse on it does not hold it. */
+const HOVER = "data-pg-slider-hover";
 const READY = "data-pg-slider-ready";
 const PREV = "data-pg-slider-prev";
 const NEXT = "data-pg-slider-next";
@@ -582,7 +586,11 @@ function thumbOptions(container: HTMLElement, few: boolean): SwiperOptions {
 
 /* May it move on by itself now — and by the clock, no film leading? */
 const free = (s: Slider): boolean =>
-    !s.root.hasAttribute(PAUSED) && !s.under && !s.focused && s.inSight && !s.hidden;
+    !s.root.hasAttribute(PAUSED) &&
+    !(s.under && s.root.getAttribute(HOVER) !== "go") &&
+    !s.focused &&
+    s.inSight &&
+    !s.hidden;
 const goes = (s: Slider): boolean => free(s) && !s.lead;
 
 /* variants: the colours — as many as fit, moved a colour at a time by the
@@ -1680,7 +1688,7 @@ export function initSlider(): () => void {
             if (live === self) scan();
         });
     });
-    mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: [PAUSED, BUSY] });
+    mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: [PAUSED, HOVER, BUSY] });
 
     const visibility = (): void => {
         sliders.forEach((s) => {
