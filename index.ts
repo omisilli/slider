@@ -37,7 +37,9 @@
  *   cards      a row of cards, a part of the next one showing. From 64rem
  *              on Swiper moves them, the arrows wherever they are in the
  *              root; under it Swiper is off and the row is the browser's
- *              own sideways scroll, the arrows hidden. With
+ *              own sideways scroll, the arrows hidden. Two fingers
+ *              sideways on a trackpad — or the wheel with Shift — move it
+ *              on either; up and down stays the page's. With
  *              data-pg-slider-grow: whole 16 / 9 cards that grow under
  *              the mouse, arrows put in the .swiper over the row's sides
  *   columns    columns of pictures flowing up and down, every other one
@@ -795,7 +797,7 @@ function add(root: HTMLElement, sights: IntersectionObserver | null, nears: Inte
         settle(s);
     });
 
-    if (root.getAttribute(ROOT) === "cards") swipers.forEach((swiper) => edge(swiper, s));
+    if (root.getAttribute(ROOT) === "cards") swipers.forEach((swiper) => along(swiper, s, edge(swiper, s)));
 
     // Pressed twice quickly, a button selects the text around it.
     on(root, "mousedown", (e) => {
@@ -961,7 +963,7 @@ function down(root: HTMLElement, button: HTMLElement, e: MouseEvent): void {
 /* cards: hide a card once it is wholly past the start edge, show it again
    as one coming back starts to move in. Hidden when a move ends, not as it
    starts — the card leaves in sight, as in the row. */
-function edge(swiper: Swiper, s: Slider): void {
+function edge(swiper: Swiper, s: Slider): () => void {
     const mark = (hide: boolean): void => {
         const at = swiper.translate;
         swiper.slides.forEach((slide, i) => {
@@ -975,6 +977,55 @@ function edge(swiper: Swiper, s: Slider): void {
     swiper.on("resize", () => mark(true));
     mark(true);
     s.off.push(() => swiper.slides.forEach((slide) => slide.removeAttribute(OUT)));
+    return () => mark(true);
+}
+
+/* cards: two fingers sideways on a trackpad — or the wheel with Shift —
+   take the row along, as far as they go; let go, the nearest card comes to
+   the start. Swiper's own mousewheel moves one card a turn: too little for
+   a long row. Up and down is the page's, and so is all of it where every
+   card fits. */
+const REST = 120; // ms with no wheel: the fingers are off, their glide too
+
+function along(swiper: Swiper, s: Slider, done: () => void): void {
+    const row = swiper as Row;
+    const el = swiper.el as HTMLElement;
+    let rest = 0;
+    let at = 0;
+
+    const stop = (): void => {
+        rest = 0;
+        if (row.destroyed) return;
+        row.slideToClosest(reduced() ? 0 : 300);
+        // Already at a card: nothing moves, and nothing says it is over.
+        if (!row.animating) done();
+    };
+    const wheel = (e: WheelEvent): void => {
+        // Ctrl: a pinch, the page's zoom.
+        if (e.ctrlKey || row.isLocked) return;
+        const turned = e.shiftKey && !e.deltaX;
+        const x = turned ? e.deltaY : e.deltaX;
+        if (!x || (!turned && Math.abs(x) <= Math.abs(e.deltaY))) return;
+        // At the row's ends too: there the browser would go a page back. And
+        // the little that goes up or down with it does not move the page —
+        // Lenis hears the wheel on the window.
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!rest) at = row.getTranslate(); // where it is, if still moving
+        clearTimeout(rest);
+        rest = window.setTimeout(stop, REST);
+
+        const px = e.deltaMode === 1 ? x * 16 : e.deltaMode === 2 ? x * row.size : x;
+        at = Math.min(row.minTranslate(), Math.max(row.maxTranslate(), at - (row.rtlTranslate ? -px : px)));
+        row.translateTo(at, 0, false);
+        row.updateActiveIndex(); // the card it is at: the nearest is counted from it
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    s.off.push(() => {
+        clearTimeout(rest);
+        el.removeEventListener("wheel", wheel);
+    });
 }
 
 type On = <K extends keyof HTMLElementEventMap>(el: HTMLElement, type: K, fn: (e: HTMLElementEventMap[K]) => void) => void;
@@ -988,7 +1039,11 @@ type On = <K extends keyof HTMLElementEventMap>(el: HTMLElement, type: K, fn: (e
    an arrow or not. The arrows go along one colour at a time. */
 type Row = Swiper & {
     isLocked?: boolean;
+    animating: boolean;
+    rtlTranslate: boolean;
     size: number;
+    getTranslate(): number;
+    slideToClosest(speed?: number): void;
     minTranslate(): number;
     maxTranslate(): number;
     translateTo(translate: number, speed?: number, runCallbacks?: boolean): void;

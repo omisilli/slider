@@ -221,6 +221,9 @@ From 64rem on Swiper moves them, one card a press: 5.5 across, 6.5 from
 80rem, 8 from 96rem (`--pg-slider-cards`). The arrows
 go wherever they are in the root; at the ends they fade. A card wholly
 past the start is hidden, so its sliver in the padding does not show.
+Two fingers sideways on a trackpad, or the wheel with Shift, take the row
+along as far as they go; then the nearest card comes to the start. Up and
+down stays the page's.
 Under 64rem Swiper is off — the row is the browser's own sideways
 scroll, the arrows hidden — and it comes back as the screen widens.
 A card is a square (`--pg-slider-ratio`); whatever else is in it, or in
