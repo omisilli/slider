@@ -945,6 +945,14 @@ function add(root: HTMLElement, sights: IntersectionObserver | null, nears: Inte
     if (gallery) {
         sift(root, main, thumbs, pictures, smalls, on, s);
         zoomOf(root, main, on);
+        // Its links opened by the fancybox package instead: the gallery behind
+        // moves with that too.
+        const along = (e: Event): void => {
+            const to = main.slides.findIndex((slide) => slide.contains(e.target as Node));
+            if (to >= 0 && to !== main.activeIndex) main.slideTo(to);
+        };
+        root.addEventListener("pg-fancybox:show", along);
+        s.off.push(() => root.removeEventListener("pg-fancybox:show", along));
     }
 
     sights?.observe(root);

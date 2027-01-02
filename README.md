@@ -407,6 +407,11 @@ that go to a colour — or leave only it.
   at. Until a picture is there its box already has the picture's shape, by
   the `width` and `height` of the one in the gallery, and nothing moves as
   it comes.
+- **Or with [fancybox](https://github.com/omisilli/fancybox)** — zoom, a
+  slideshow, the other pictures beside it, an address for each: the links
+  carry `data-pg-fancybox="photos"` in place of `data-pg-slider-zoom`, and
+  the page calls `initFancybox()` (1.3.0 on). The gallery moves with it just
+  the same.
 
 Below 64rem the arrows sit on the picture and the dots are white; from
 64rem the small pictures do the arrows' work and the dots sit on a pill.
